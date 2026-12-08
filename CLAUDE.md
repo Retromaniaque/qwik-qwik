@@ -1,0 +1,145 @@
+# Qwik Qwik
+
+Jeu de tuiles multijoueur en ligne (2 à 8 joueurs), inspiré de Qwirkle, pour jouer entre amis dans le navigateur. Projet personnel, sans serveur de jeu : l'hôte d'une partie fait tourner le moteur dans son navigateur et les autres joueurs s'y connectent en pair-à-pair.
+
+## Principes de travail
+
+- Réponds-moi en français. Le code, les noms, les commentaires et les messages de commit sont en anglais. Les textes du jeu sont en français (voir Internationalisation).
+- Avance par petites étapes testables. Avant un changement qui touche plusieurs fichiers, résume le plan en quelques lignes et attends mon accord.
+- N'ajoute aucune dépendance sans me demander. La liste autorisée est dans « Stack ».
+- Si une règle du jeu est ambiguë ou manque dans ce fichier, pose-moi la question au lieu de choisir.
+- Quand une décision d'architecture ou de règle change, mets à jour ce fichier dans le même commit.
+- Le nom « Qwirkle » est une marque déposée : ne l'utilise ni dans l'interface ni dans les noms publics. Les formes et les couleurs des tuiles sont dessinées par nous.
+
+## Stack
+
+- TypeScript en mode strict (`strict`, `noUncheckedIndexedAccess`). Pas de `any`.
+- Svelte 5 (runes) avec Vite, en application monopage statique. Pas de SvelteKit, pas de rendu serveur.
+- PeerJS (WebRTC) pour le réseau, avec le service de rencontre public de PeerJS.
+- Zod pour valider tous les messages réseau reçus.
+- Vitest pour les tests unitaires, fast-check pour les tests de propriétés, Playwright pour quelques tests de bout en bout (plus tard).
+- ESLint et Prettier. Une bibliothèque d'internationalisation légère pour Svelte (svelte-i18n ou équivalent), isolée derrière une petite fonction `t()`.
+- Navigateurs visés : les deux dernières versions de Chrome, Firefox, Safari et Edge.
+
+## Commandes
+
+À créer dès le départ dans `package.json` :
+
+- `npm run dev` : serveur de développement.
+- `npm run build` : version statique dans `dist/`.
+- `npm run test` : tests Vitest.
+- `npm run lint` et `npm run typecheck`.
+
+Avant de considérer une tâche terminée : `typecheck`, `lint` et `test` passent.
+
+## Architecture
+
+```
+src/
+  engine/   Règles du jeu. TypeScript pur : aucun DOM, aucun réseau, aucun Svelte.
+  net/      PeerJS, protocole de messages, hôte et clients.
+  ui/       Composants Svelte : salle d'attente, plateau, main, écrans.
+  i18n/     Fichiers de traduction (fr.json d'abord).
+  main.ts
+```
+
+Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` dépend de `engine`. `ui` dépend de `engine` et de `net`. Jamais l'inverse.
+
+### Moteur (`engine`)
+
+- L'état du jeu est une donnée sérialisable en JSON, traitée comme immuable.
+- Les actions passent par une fonction pure du type `applyAction(state, action) -> Result<state, GameError>`. Une action invalide renvoie une erreur typée avec un code, elle ne lève pas d'exception.
+- Le hasard est injecté : un générateur pseudo-aléatoire initialisé par une graine (pas de `Math.random()` dans le moteur). Une partie se rejoue donc à l'identique à partir de sa configuration, de sa graine et de la liste des actions, ce qui sert aux tests, au débogage et à la reprise.
+- Le plateau est **creux** : une `Map` de coordonnées vers tuile, jamais un tableau de 128 × 128 cases.
+- Le moteur fournit aussi : la liste des cases où une tuile peut être posée, le calcul du score d'un coup, la détection de fin de partie, et `viewFor(state, playerId)` qui produit la vue d'un joueur (sa main, mais seulement le nombre de tuiles des autres et de la pioche).
+- Les constantes du jeu (nombre de couleurs, de formes, bonus Qwirkle) sont des paramètres du moteur et non des nombres écrits en dur dans les règles, pour qu'on puisse les changer plus tard.
+
+### Réseau (`net`)
+
+- L'hôte fait autorité. Les clients envoient des **intentions** (poser ces tuiles, échanger celles-ci), jamais un état. L'hôte valide avec le moteur, applique, puis envoie à chacun sa vue personnalisée.
+- Les mains des autres joueurs ne quittent jamais l'hôte.
+- Tous les messages sont des unions discriminées typées, portent un numéro de version de protocole, et sont validés avec Zod à la réception, côté hôte comme côté client. Un message invalide est ignoré et journalisé, jamais appliqué.
+- Identifiant de partie : un code court, avec un préfixe de projet (`qwikqwik-XXXX`) pour éviter les collisions sur le service public. Lien d'invitation : `<adresse du jeu>/#XXXX`.
+- Reconnexion : chaque joueur reçoit un jeton secret stocké dans son navigateur, qui lui réserve sa place. L'hôte sauvegarde l'état de la partie dans `localStorage` après chaque coup et peut la reprendre après un rechargement.
+- Contrôles réservés à l'hôte : exclure un joueur, passer le tour d'un joueur déconnecté, terminer la partie.
+- Un serveur de relais TURN peut être ajouté plus tard par configuration, sans changer le code.
+
+### Interface (`ui`)
+
+- Le plateau est dessiné en SVG. On n'affiche que les tuiles posées et les cases jouables, jamais la grille entière : une carte de 128 × 128 reste fluide.
+- Déplacement et zoom du plateau à la souris (molette, glisser) et au doigt (pincer, glisser). Utiliser les Pointer Events, pas des événements séparés souris et tactile.
+- Pose des tuiles par glisser-déposer, avec clic-clic comme alternative. Annulation possible avant de valider le coup. Aperçu en direct de la validité du coup et du score.
+- Accessibilité : les tuiles se distinguent par leur forme **et** leur couleur ; palette vérifiée pour le daltonisme ; navigation au clavier ; respect de `prefers-reduced-motion`.
+- Pensé d'abord pour l'ordinateur, mais aucune interaction ne doit dépendre uniquement du survol.
+
+## Règles du jeu
+
+### Configuration par défaut
+
+- 6 couleurs × 6 formes × 3 exemplaires = 108 tuiles.
+- Main de 6 tuiles. Carte de 60 × 60. De 2 à 8 joueurs.
+
+### Réglages de l'hôte (salle d'attente)
+
+| Réglage | Défaut | Plage |
+|---|---|---|
+| Exemplaires par combinaison | 3 | 1 à 6 |
+| Taille de la main | 6 | 4 à 8 |
+| Taille de la carte (carrée, toujours paire) | 60 | 16 à 128, par pas de 2 |
+
+Le nombre de couleurs et de formes reste à 6 × 6 dans l'interface. Validation de la configuration : le nombre total de tuiles doit couvrir au moins `joueurs × taille de la main`, et la salle d'attente refuse de lancer la partie sinon, avec un message clair. La salle d'attente affiche aussi un avertissement (sans bloquer le lancement) quand la carte est petite par rapport au nombre de tuiles.
+
+### Déroulement
+
+- Chaque joueur pioche sa main au début. Le premier à jouer est celui qui peut former la plus longue ligne valide avec sa seule main, plateau vide et case centrale ignorée (égalité : tirage au sort via la graine). Ensuite on tourne dans l'ordre d'arrivée dans la salle.
+- À son tour, un joueur fait **une** de ces actions :
+  - **Poser** une ou plusieurs tuiles, toutes dans une même ligne ou une même colonne. Elles doivent être contiguës avec les tuiles déjà posées, sauf au premier coup de la partie (plateau vide), qui peut être posé n'importe où sur la carte : le premier joueur choisit. L'interface met en évidence la case du milieu, `(taille/2, taille/2)` avec des coordonnées à partir de 0 (soit `(30, 30)` pour 60 × 60), comme suggestion seulement : le moteur n'impose aucune case.
+  - **Échanger** au moins une tuile avec la pioche : il pioche d'abord, puis remet ses anciennes tuiles dans la pioche. Le tour se termine sans point. Autorisé seulement si la pioche contient au moins autant de tuiles que d'échangées.
+  - Il n'y a pas d'action « passer ». Le cas d'un joueur sans aucun coup possible avec la pioche vide est jugé quasi impossible et n'est volontairement pas géré par le moteur (l'hôte peut toujours terminer la partie, voir Réseau).
+- Après avoir posé, le joueur repioche pour retrouver sa main pleine, tant qu'il reste des tuiles.
+- Les tuiles ne peuvent pas être posées hors de la carte.
+
+### Validité d'une ligne
+
+Une ligne est une suite contiguë d'au moins deux tuiles sur une rangée ou une colonne. Elle est valide si toutes ses tuiles ont la même couleur et des formes toutes différentes, ou la même forme et des couleurs toutes différentes. Elle ne peut donc jamais contenir deux tuiles identiques, et sa longueur maximale est de 6. Un coup n'est valide que si **toutes** les lignes qu'il forme ou prolonge, dans les deux directions, sont valides.
+
+### Score
+
+- Pour chaque ligne touchée par au moins une tuile posée ce tour, on compte 1 point par tuile de la ligne (y compris les tuiles déjà là). Une tuile posée qui appartient à deux lignes compte dans les deux.
+- **Qwirkle** : compléter une ligne de 6 tuiles rapporte 6 points de bonus.
+- Si la toute première tuile de la partie est posée seule, elle vaut 1 point.
+
+### Fin de partie
+
+La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernière tuile : il gagne 6 points de bonus. Le gagnant est celui qui a le plus de points ; en cas d'égalité, les joueurs sont ex æquo.
+
+## Internationalisation
+
+- Aucun texte visible en dur dans les composants : tout passe par des clés de traduction (`t('lobby.start')`) définies dans `src/i18n/fr.json`.
+- Le français est la seule langue pour l'instant, mais l'ajout d'une langue ne doit demander que d'ajouter un fichier.
+- Les messages d'erreur du moteur sont des codes (`INVALID_LINE`, `NOT_YOUR_TURN`…) ; c'est l'interface qui les traduit.
+
+## Qualité
+
+- Le moteur est testé de façon exhaustive avec Vitest : placements valides et invalides, lignes croisées, scores, Qwirkle, premier coup, échange, fin de partie, bords de carte.
+- Tests de propriétés (fast-check) sur des parties jouées au hasard : aucune tuile n'est jamais créée ni perdue (pioche + mains + plateau = total), aucune ligne du plateau n'est jamais invalide, le score ne diminue jamais, la partie rejouée avec la même graine donne le même résultat.
+- Les tests du réseau utilisent un faux canal en mémoire, pas de vrai PeerJS.
+- Fichiers de test à côté du code : `rules.ts` et `rules.test.ts`.
+- Petites fonctions, noms explicites, pas de logique de règles dans les composants Svelte.
+- Commits au format Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`), un commit par étape qui fonctionne.
+
+## Publication
+
+- Site statique : `dist/` publié sur GitHub Pages ou Netlify. Configurer l'option `base` de Vite pour le sous-dossier de GitHub Pages.
+- Aucun secret dans le dépôt. Si un relais TURN est ajouté, ses identifiants viennent d'une variable d'environnement au moment du build.
+
+## Feuille de route
+
+1. Moteur et tests.
+2. Interface sur un seul écran (les joueurs se passent l'ordinateur, avec un écran qui cache la main entre les tours).
+3. Salle d'attente et réglages de l'hôte.
+4. Réseau : création de partie, lien d'invitation, synchronisation, reconnexion, reprise.
+5. Finitions : animations, sons, accessibilité, mobile.
+6. Publication.
+
+Hors périmètre pour l'instant, mais l'architecture ne doit pas l'empêcher : classement, joueurs contrôlés par l'ordinateur, comptes, serveur central.
