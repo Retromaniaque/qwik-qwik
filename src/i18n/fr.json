@@ -25,6 +25,15 @@
       "cross": "croix"
     }
   },
+  "board": {
+    "label": "Plateau de jeu. Flèches pour se déplacer, plus et moins pour zoomer.",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "recenter": "Recentrer le plateau"
+  },
+  "demo": {
+    "boardTitle": "Démonstration du plateau"
+  },
   "gallery": {
     "title": "Galerie des tuiles",
     "vision": {
