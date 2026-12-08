@@ -1,5 +1,6 @@
 import { getTile, isInBounds, lineThrough, tileCount, withTiles, type Direction } from './board';
 import type { GameConfig } from './config';
+import { handHolds } from './hand';
 import { isValidLine } from './lines';
 import { err, ok, type GameError, type Result } from './result';
 import { coordKey, type Board, type Coord, type PlacedTile, type Tile } from './types';
@@ -8,22 +9,6 @@ const DIRECTIONS: readonly Direction[] = ['horizontal', 'vertical'];
 
 export function isFirstMove(board: Board): boolean {
   return tileCount(board) === 0;
-}
-
-function tileKey(tile: Tile): string {
-  return `${tile.color}-${tile.shape}`;
-}
-
-/** True when every tile can be taken from the hand (duplicates need as many copies). */
-function handHolds(hand: readonly Tile[], tiles: readonly Tile[]): boolean {
-  const available = new Map<string, number>();
-  for (const tile of hand) available.set(tileKey(tile), (available.get(tileKey(tile)) ?? 0) + 1);
-  for (const tile of tiles) {
-    const left = available.get(tileKey(tile)) ?? 0;
-    if (left === 0) return false;
-    available.set(tileKey(tile), left - 1);
-  }
-  return true;
 }
 
 function neighbors(coord: Coord): Coord[] {

@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'MAP_SIZE_INVALID'
   | 'PLAYER_COUNT_OUT_OF_RANGE'
   | 'NOT_ENOUGH_TILES'
+  | 'DUPLICATE_PLAYER'
   // Actions
   | 'NOT_YOUR_TURN'
   | 'GAME_OVER'

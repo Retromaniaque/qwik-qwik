@@ -30,6 +30,22 @@ export function isValidLine(tiles: readonly Tile[]): boolean {
 }
 
 /**
+ * Length of the longest valid line that can be formed with these tiles (0 for no tile).
+ * With tiles but no valid pair, a single tile is the longest "line": 1.
+ */
+export function longestLine(tiles: readonly Tile[]): number {
+  if (tiles.length === 0) return 0;
+  const shapesByColor = new Map<number, Set<number>>();
+  const colorsByShape = new Map<number, Set<number>>();
+  for (const { color, shape } of tiles) {
+    shapesByColor.set(color, (shapesByColor.get(color) ?? new Set<number>()).add(shape));
+    colorsByShape.set(shape, (colorsByShape.get(shape) ?? new Set<number>()).add(color));
+  }
+  const sizes = [...shapesByColor.values(), ...colorsByShape.values()].map((s) => s.size);
+  return Math.max(1, ...sizes);
+}
+
+/**
  * Length of a complete line: a same-color line holds one tile per shape,
  * a same-shape line holds one tile per color.
  */
