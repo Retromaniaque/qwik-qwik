@@ -70,6 +70,8 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - Déplacement et zoom du plateau à la souris (molette, glisser) et au doigt (pincer, glisser). Utiliser les Pointer Events, pas des événements séparés souris et tactile.
 - Pose des tuiles par glisser-déposer, avec clic-clic comme alternative. Annulation possible avant de valider le coup. Aperçu en direct de la validité du coup et du score.
 - Accessibilité : les tuiles se distinguent par leur forme **et** leur couleur ; palette vérifiée pour le daltonisme ; navigation au clavier ; respect de `prefers-reduced-motion`.
+- Mode « un seul écran » (étape 2, joueurs qui se passent l'ordinateur) : un écran de passage cache la main entre les tours. Il est propre à ce mode et disparaît en mode réseau, où chaque joueur a son propre écran.
+- Thème clair d'abord, thème sombre plus tard.
 - Pensé d'abord pour l'ordinateur, mais aucune interaction ne doit dépendre uniquement du survol.
 
 ## Règles du jeu

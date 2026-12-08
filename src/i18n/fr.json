@@ -1,0 +1,29 @@
+{
+  "app": {
+    "title": "Qwik Qwik"
+  },
+  "setup": {
+    "title": "Nouvelle partie",
+    "start": "Commencer"
+  },
+  "errors": {
+    "INVALID_TILE_SET": "Le jeu de tuiles est invalide.",
+    "COPIES_OUT_OF_RANGE": "Le nombre d'exemplaires doit être compris entre 1 et 6.",
+    "HAND_SIZE_OUT_OF_RANGE": "La taille de la main doit être comprise entre 4 et 8.",
+    "MAP_SIZE_INVALID": "La taille de la carte doit être paire, entre 16 et 128.",
+    "PLAYER_COUNT_OUT_OF_RANGE": "Il faut entre 2 et 8 joueurs.",
+    "NOT_ENOUGH_TILES": "Il n'y a pas assez de tuiles pour donner une main à chaque joueur.",
+    "DUPLICATE_PLAYER": "Deux joueurs ne peuvent pas avoir le même identifiant.",
+    "UNKNOWN_PLAYER": "Joueur inconnu.",
+    "NOT_YOUR_TURN": "Ce n'est pas ton tour.",
+    "GAME_OVER": "La partie est terminée.",
+    "EMPTY_ACTION": "Aucune tuile sélectionnée.",
+    "TILE_NOT_IN_HAND": "Cette tuile n'est pas dans ta main.",
+    "NOT_ALIGNED": "Les tuiles doivent être sur une même ligne ou une même colonne.",
+    "NOT_CONTIGUOUS": "Les tuiles doivent se toucher et rejoindre les tuiles déjà posées.",
+    "CELL_OCCUPIED": "Cette case est déjà occupée.",
+    "OUT_OF_BOUNDS": "Cette case est en dehors de la carte.",
+    "INVALID_LINE": "Une des lignes formées n'est pas valide.",
+    "NOT_ENOUGH_IN_BAG": "La pioche ne contient pas assez de tuiles pour cet échange."
+  }
+}
