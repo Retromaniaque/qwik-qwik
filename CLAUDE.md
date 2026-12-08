@@ -50,7 +50,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - L'état du jeu est une donnée sérialisable en JSON, traitée comme immuable.
 - Les actions passent par une fonction pure du type `applyAction(state, action) -> Result<state, GameError>`. Une action invalide renvoie une erreur typée avec un code, elle ne lève pas d'exception.
 - Le hasard est injecté : un générateur pseudo-aléatoire initialisé par une graine (pas de `Math.random()` dans le moteur). Une partie se rejoue donc à l'identique à partir de sa configuration, de sa graine et de la liste des actions, ce qui sert aux tests, au débogage et à la reprise.
-- Le plateau est **creux** : une `Map` de coordonnées vers tuile, jamais un tableau de 128 × 128 cases.
+- Le plateau est **creux** : un objet indexé par clé `"x,y"` vers tuile (et non une `Map`, pour que l'état reste sérialisable en JSON), jamais un tableau de 128 × 128 cases.
 - Le moteur fournit aussi : la liste des cases où une tuile peut être posée, le calcul du score d'un coup, la détection de fin de partie, et `viewFor(state, playerId)` qui produit la vue d'un joueur (sa main, mais seulement le nombre de tuiles des autres et de la pioche).
 - Les constantes du jeu (nombre de couleurs, de formes, bonus Qwirkle) sont des paramètres du moteur et non des nombres écrits en dur dans les règles, pour qu'on puisse les changer plus tard.
 
