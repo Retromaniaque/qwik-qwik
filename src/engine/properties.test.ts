@@ -1,110 +1,14 @@
 ﻿import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { createTiles } from './bag';
-import { getTile, isInBounds, lineThrough } from './board';
+import { isInBounds, lineThrough } from './board';
 import { DEFAULT_CONFIG, type GameConfig } from './config';
 import { applyAction, createGame } from './game';
 import { isValidLine } from './lines';
-import { checkPlacement, isFirstMove, playableCells } from './placement';
-import { initialRngState, nextInt, shuffle } from './rng';
-import type { Action, GameState, PlacedTile, PlayerId, Tile } from './types';
+import { chooseRandomAction } from './randomPlayer';
+import { initialRngState } from './rng';
+import type { Action, GameState, PlayerId, Tile } from './types';
 import { viewFor } from './view';
-
-// ---------------------------------------------------------------------------
-// A random player used to play whole games. It lives in the tests only.
-// ---------------------------------------------------------------------------
-
-class Dice {
-  constructor(public state: number) {}
-
-  int(maxExclusive: number): number {
-    const roll = nextInt(this.state, maxExclusive);
-    this.state = roll.rngState;
-    return roll.value;
-  }
-
-  shuffled<T>(items: readonly T[]): T[] {
-    const result = shuffle(items, this.state);
-    this.state = result.rngState;
-    return result.value;
-  }
-}
-
-function pick<T>(items: readonly T[], dice: Dice): T {
-  return items[dice.int(items.length)] as T;
-}
-
-function neighborsOf(coord: { x: number; y: number }): { x: number; y: number }[] {
-  return [
-    { x: coord.x - 1, y: coord.y },
-    { x: coord.x + 1, y: coord.y },
-    { x: coord.x, y: coord.y - 1 },
-    { x: coord.x, y: coord.y + 1 },
-  ];
-}
-
-/** Adds more tiles to a valid move, as long as the result stays valid. */
-function growMove(
-  state: GameState,
-  hand: readonly Tile[],
-  first: PlacedTile,
-  dice: Dice,
-): PlacedTile[] {
-  let placed = [first];
-  while (dice.int(3) !== 0) {
-    const options: PlacedTile[] = [];
-    for (const tile of hand) {
-      for (const p of placed) {
-        for (const coord of neighborsOf(p.coord)) {
-          if (
-            getTile(state.board, coord) ||
-            placed.some((q) => q.coord.x === coord.x && q.coord.y === coord.y)
-          )
-            continue;
-          const candidate = { coord, tile };
-          if (checkPlacement(state.board, state.config, hand, [...placed, candidate]).ok) {
-            options.push(candidate);
-          }
-        }
-      }
-    }
-    if (options.length === 0) break;
-    placed = [...placed, pick(options, dice)];
-  }
-  return placed;
-}
-
-function choosePlacement(
-  state: GameState,
-  hand: readonly Tile[],
-  dice: Dice,
-): PlacedTile[] | undefined {
-  if (isFirstMove(state.board)) {
-    const coord = { x: dice.int(state.config.mapSize), y: dice.int(state.config.mapSize) };
-    return growMove(state, hand, { coord, tile: pick(hand, dice) }, dice);
-  }
-  const singles: PlacedTile[] = [];
-  const seen = new Set<string>();
-  for (const tile of hand) {
-    const key = `${tile.color}-${tile.shape}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    for (const coord of playableCells(state.board, state.config, tile))
-      singles.push({ coord, tile });
-  }
-  if (singles.length === 0) return undefined;
-  return growMove(state, hand, pick(singles, dice), dice);
-}
-
-function chooseAction(state: GameState, dice: Dice): Action | undefined {
-  const player = state.players[state.currentPlayerIndex];
-  if (!player) return undefined;
-  const placement = choosePlacement(state, player.hand, dice);
-  if (placement) return { type: 'place', tiles: placement };
-  if (state.bag.length === 0) return undefined; // no move at all: the game is stuck
-  const count = 1 + dice.int(Math.min(state.bag.length, player.hand.length));
-  return { type: 'exchange', tiles: dice.shuffled(player.hand).slice(0, count) };
-}
 
 // ---------------------------------------------------------------------------
 // Invariants
@@ -173,14 +77,16 @@ function simulate(config: GameConfig, playerCount: number, seed: number): Simula
   const created = createGame(config, ids, seed);
   if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
 
-  const dice = new Dice(initialRngState(seed + 1));
+  let rngState = initialRngState(seed + 1);
   const actions: { playerId: PlayerId; action: Action }[] = [];
   let state = created.value;
   expectInvariants(state, undefined);
 
   for (let turn = 0; turn < MAX_TURNS && state.phase === 'playing'; turn++) {
-    const action = chooseAction(state, dice);
-    if (!action) return { initial: created.value, final: state, actions, stuck: true };
+    const choice = chooseRandomAction(state, rngState);
+    if (!choice) return { initial: created.value, final: state, actions, stuck: true };
+    rngState = choice.rngState;
+    const { action } = choice;
     const playerId = (state.players[state.currentPlayerIndex] as { id: PlayerId }).id;
     const result = applyAction(state, playerId, action);
     expect(result.ok).toBe(true);

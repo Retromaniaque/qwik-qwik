@@ -30,6 +30,14 @@ export function tileCount(board: Board): number {
   return Object.keys(board).length;
 }
 
+/** Every tile of the board with its coordinates (no particular order). */
+export function placedTiles(board: Board): PlacedTile[] {
+  return Object.entries(board).map(([key, tile]) => {
+    const [x, y] = key.split(',').map(Number) as [number, number];
+    return { coord: { x, y }, tile };
+  });
+}
+
 function step(coord: Coord, direction: Direction, delta: number): Coord {
   return direction === 'horizontal'
     ? { x: coord.x + delta, y: coord.y }

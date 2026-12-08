@@ -1,4 +1,12 @@
-import { getTile, isInBounds, lineThrough, tileCount, withTiles, type Direction } from './board';
+import {
+  getTile,
+  isInBounds,
+  lineThrough,
+  placedTiles,
+  tileCount,
+  withTiles,
+  type Direction,
+} from './board';
 import type { GameConfig } from './config';
 import { handHolds } from './hand';
 import { isValidLine } from './lines';
@@ -101,10 +109,8 @@ export function checkPlacement(
  */
 export function playableCells(board: Board, config: GameConfig, tile: Tile): Coord[] {
   const candidates = new Map<string, Coord>();
-  for (const key of Object.keys(board)) {
-    const [x, y] = key.split(',').map(Number);
-    if (x === undefined || y === undefined) continue;
-    for (const n of neighbors({ x, y })) {
+  for (const { coord } of placedTiles(board)) {
+    for (const n of neighbors(coord)) {
       if (isInBounds(config.mapSize, n) && !getTile(board, n)) candidates.set(coordKey(n), n);
     }
   }
