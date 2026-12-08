@@ -10,6 +10,7 @@ export type ErrorCode =
   // Actions
   | 'NOT_YOUR_TURN'
   | 'GAME_OVER'
+  | 'EMPTY_ACTION'
   | 'TILE_NOT_IN_HAND'
   | 'NOT_ALIGNED'
   | 'NOT_CONTIGUOUS'
