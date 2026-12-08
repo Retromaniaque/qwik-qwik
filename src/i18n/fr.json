@@ -6,6 +6,34 @@
     "title": "Nouvelle partie",
     "start": "Commencer"
   },
+  "tile": {
+    "label": "{shape} {color}",
+    "colors": {
+      "red": "rouge",
+      "orange": "orange",
+      "yellow": "jaune",
+      "green": "vert",
+      "blue": "bleu",
+      "pink": "rose"
+    },
+    "shapes": {
+      "circle": "cercle",
+      "square": "carré",
+      "triangle": "triangle",
+      "diamond": "losange",
+      "star": "étoile",
+      "cross": "croix"
+    }
+  },
+  "gallery": {
+    "title": "Galerie des tuiles",
+    "vision": {
+      "normal": "Vision normale",
+      "protanopia": "Protanopie (sans rouge)",
+      "deuteranopia": "Deutéranopie (sans vert)",
+      "tritanopia": "Tritanopie (sans bleu)"
+    }
+  },
   "errors": {
     "INVALID_TILE_SET": "Le jeu de tuiles est invalide.",
     "COPIES_OUT_OF_RANGE": "Le nombre d'exemplaires doit être compris entre 1 et 6.",
