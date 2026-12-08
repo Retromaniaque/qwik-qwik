@@ -128,7 +128,7 @@ La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernièr
 - Les tests du réseau utilisent un faux canal en mémoire, pas de vrai PeerJS.
 - Fichiers de test à côté du code : `rules.ts` et `rules.test.ts`.
 - Petites fonctions, noms explicites, pas de logique de règles dans les composants Svelte.
-- Commits au format Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`), un commit par étape qui fonctionne.
+- Commits au format Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`), un commit par étape qui fonctionne. Pas de ligne `Co-Authored-By` (ni autre mention de Claude) dans les messages de commit.
 
 ## Publication
 
