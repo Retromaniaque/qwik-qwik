@@ -5,7 +5,7 @@ import {
   isMapSmall,
   tileSummary,
   type HostSettings,
-} from './lobbySettings';
+} from './settings';
 
 function withSettings(overrides: Partial<HostSettings>): HostSettings {
   return { ...DEFAULT_SETTINGS, ...overrides };

@@ -44,6 +44,7 @@ const NET_ERROR_CODES = [
   'BAD_TOKEN',
   'NOT_IN_GAME',
   'NOT_HOST',
+  'GAME_NOT_STARTED',
 ] as const;
 
 export type NetErrorCode = (typeof NET_ERROR_CODES)[number];

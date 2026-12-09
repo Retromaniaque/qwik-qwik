@@ -1,5 +1,5 @@
-import { DEFAULT_CONFIG, totalTiles, validateConfig, type GameConfig } from '../../engine/config';
-import type { ErrorCode } from '../../engine/result';
+import { DEFAULT_CONFIG, totalTiles, validateConfig, type GameConfig } from './config';
+import type { ErrorCode } from './result';
 
 /** The settings the host can change in the lobby. The rest of the config keeps its defaults. */
 export interface HostSettings {

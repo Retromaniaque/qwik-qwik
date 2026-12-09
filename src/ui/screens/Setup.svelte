@@ -8,7 +8,7 @@
     isMapSmall,
     tileSummary,
     type HostSettings,
-  } from '../model/lobbySettings';
+  } from '../../engine/settings';
   import { resizeNames, validateNames } from '../model/setup';
 
   let {

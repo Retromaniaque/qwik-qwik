@@ -4,7 +4,7 @@
   import { t } from '../i18n';
   import { devGameFor } from './dev';
   import { errorMessage } from './errors';
-  import { DEFAULT_SETTINGS, type HostSettings } from './model/lobbySettings';
+  import { DEFAULT_SETTINGS, type HostSettings } from '../engine/settings';
   import BoardDemo from './screens/BoardDemo.svelte';
   import Gallery from './screens/Gallery.svelte';
   import Play from './screens/Play.svelte';
