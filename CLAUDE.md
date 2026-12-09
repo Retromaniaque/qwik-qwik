@@ -137,7 +137,7 @@ La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernièr
 
 ## Publication
 
-- Site statique : `dist/` publié sur GitHub Pages ou Netlify. Configurer l'option `base` de Vite pour le sous-dossier de GitHub Pages.
+- Site statique : `dist/` publié sur GitHub Pages (dépôt public `Retromaniaque/qwik-qwik`, adresse `https://retromaniaque.github.io/qwik-qwik/`). L'option `base` de Vite est `./` (chemins relatifs), ce qui marche dans le sous-dossier de GitHub Pages. Le workflow `.github/workflows/pages.yml` lance `typecheck`, `lint`, `test` puis `build` à chaque envoi sur `main`, et ne publie que si tout passe.
 - Aucun secret dans le dépôt. Si un relais TURN est ajouté, ses identifiants viennent d'une variable d'environnement au moment du build.
 
 ## Feuille de route
