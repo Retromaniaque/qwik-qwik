@@ -68,7 +68,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 
 - Le plateau est dessiné en SVG. On n'affiche que les tuiles posées et les cases jouables, jamais la grille entière : une carte de 128 × 128 reste fluide.
 - Déplacement et zoom du plateau à la souris (molette, glisser) et au doigt (pincer, glisser). Utiliser les Pointer Events, pas des événements séparés souris et tactile.
-- Pose des tuiles par glisser-déposer, avec clic-clic comme alternative. Annulation possible avant de valider le coup. Aperçu en direct de la validité du coup et du score.
+- Pose des tuiles par clic-clic uniquement (on clique une tuile de la main, puis une case du plateau) ; pas de glisser-déposer. Annulation possible avant de valider le coup. Aperçu en direct de la validité du coup et du score.
 - Accessibilité : les tuiles se distinguent par leur forme **et** leur couleur ; palette vérifiée pour le daltonisme ; navigation au clavier ; respect de `prefers-reduced-motion`.
 - Mode « un seul écran » (étape 2, joueurs qui se passent l'ordinateur) : un écran de passage cache la main entre les tours. Il est propre à ce mode et disparaît en mode réseau, où chaque joueur a son propre écran.
 - Thème clair d'abord, thème sombre plus tard.
