@@ -30,6 +30,18 @@ describe('playRandomGame', () => {
     expect(playRandomGame(DEFAULT_CONFIG, ['a', 'b', 'c'], 5, 40)).toEqual(game);
   });
 
+  it('stops as soon as the condition is met', () => {
+    const game = playRandomGame(
+      DEFAULT_CONFIG,
+      ['a', 'b', 'c'],
+      5,
+      1500,
+      (s) => s.bag.length === 0,
+    );
+    expect(game.bag).toHaveLength(0);
+    expect(game.phase).toBe('playing');
+  });
+
   it('stops at the requested number of turns', () => {
     expect(tileCount(playRandomGame(DEFAULT_CONFIG, ['a', 'b'], 5, 0).board)).toBe(0);
   });

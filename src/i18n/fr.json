@@ -5,7 +5,13 @@
   "setup": {
     "title": "Nouvelle partie",
     "start": "Commencer",
-    "defaultName": "Joueur {n}"
+    "defaultName": "Joueur {n}",
+    "playerCount": "Nombre de joueurs",
+    "playerName": "Nom du joueur {n}",
+    "errors": {
+      "EMPTY_NAME": "Chaque joueur doit avoir un nom.",
+      "DUPLICATE_NAME": "Deux joueurs ne peuvent pas avoir le même nom."
+    }
   },
   "play": {
     "turnOf": "Tour de {name}",
@@ -14,9 +20,16 @@
     "validate": "Valider le coup",
     "undoAll": "Annuler le coup",
     "scores": "Scores",
-    "scoreLine": "{name} : {score}",
+    "rank": "{rank}. {name} : {score}",
     "finished": "Partie terminée",
-    "winners": "Gagnant(s) : {names}",
+    "winner": "Gagnant : {names}",
+    "tie": "Égalité : {names}",
+    "newGame": "Nouvelle partie",
+    "handover": {
+      "title": "Passe l'ordinateur à {name}",
+      "note": "Les autres joueurs ne doivent pas regarder l'écran.",
+      "reveal": "Je suis {name}, afficher ma main"
+    },
     "preview": {
       "empty": "Choisis une tuile de ta main, puis une case du plateau.",
       "valid": "Coup valide. Points : {points}"

@@ -117,12 +117,16 @@ export function chooseRandomAction(state: GameState, rngState: number): RandomCh
   return { action: { type: 'exchange', tiles }, rngState: dice.state };
 }
 
-/** Plays up to `maxTurns` random turns of a new game. Handy to get a realistic board. */
+/**
+ * Plays up to `maxTurns` random turns of a new game, or until `until` is true for the state.
+ * Handy to get a realistic board, or a game that is nearly over.
+ */
 export function playRandomGame(
   config: GameConfig,
   playerIds: readonly PlayerId[],
   seed: number,
   maxTurns: number,
+  until?: (state: GameState) => boolean,
 ): GameState {
   const created = createGame(config, playerIds, seed);
   if (!created.ok) throw new Error(`createGame failed: ${created.error.code}`);
@@ -130,6 +134,7 @@ export function playRandomGame(
   let state = created.value;
   let rngState = initialRngState(seed + 1);
   for (let turn = 0; turn < maxTurns && state.phase === 'playing'; turn++) {
+    if (until?.(state)) break;
     const choice = chooseRandomAction(state, rngState);
     if (!choice) break;
     rngState = choice.rngState;

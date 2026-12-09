@@ -26,6 +26,11 @@ export type TurnMode = 'place' | 'exchange';
 export class GameStore {
   state: GameState = $state.raw() as GameState;
   mode: TurnMode = $state('place');
+  /**
+   * Single-screen mode: the hand stays hidden until the player who is about to play says
+   * so, so that the previous player's hand is never left on screen.
+   */
+  handHidden: boolean = $state(true);
   /** Tiles laid on the board this turn, not confirmed yet. */
   pending: PendingMove = $state.raw([]);
   /** Index of the selected tile in `remaining` (placing). */
@@ -137,6 +142,11 @@ export class GameStore {
     return true;
   }
 
+  /** The player in front of the screen shows their hand. */
+  revealHand(): void {
+    this.handHidden = false;
+  }
+
   /** Switches to the exchange mode, if an exchange is possible right now. */
   startExchange(): void {
     if (!this.canStartExchange) return;
@@ -168,6 +178,7 @@ export class GameStore {
 
   private endTurnWith(next: GameState): void {
     this.state = next;
+    this.handHidden = true;
     this.mode = 'place';
     this.pending = [];
     this.selectedIndex = undefined;

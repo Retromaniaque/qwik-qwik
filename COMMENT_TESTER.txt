@@ -4,9 +4,11 @@ COMMENT TESTER QWIK QWIK
 Ce fichier explique comment lancer et essayer le jeu sur ton ordinateur.
 Il est mis à jour à chaque fois que la procédure de test change.
 
-Dernière mise à jour : le plateau, la pose de tuiles par clic-clic, l'aperçu du
-coup, la validation et l'échange de tuiles sont jouables. Le choix des joueurs
-et l'écran qui cache la main ne sont pas encore là.
+Dernière mise à jour : une partie complète est jouable sur un seul écran, de 2 à
+8 joueurs : choix des joueurs, pose de tuiles par clic-clic, échange, écran
+"Passe l'ordinateur" qui cache la main entre les tours, et écran de fin avec le
+classement. Il reste le réglage de la partie (taille de la main, de la carte...)
+et le réseau.
 
 
 1. LANCER LE JEU
@@ -40,32 +42,53 @@ Si le port 5173 est déjà pris, Vite choisit un autre numéro et l'affiche : ut
 celui qui est indiqué dans le terminal.
 
 
-2. JOUER UNE PARTIE (deux joueurs sur le même écran)
-----------------------------------------------------
+2. JOUER UNE PARTIE (plusieurs joueurs sur le même écran)
+---------------------------------------------------------
 
-1. Clique sur "Commencer". Une partie à deux joueurs démarre (Joueur 1 et
-   Joueur 2). Le titre indique à qui c'est le tour.
+DÉMARRER :
+- Choisis le nombre de joueurs (de 2 à 8). Les noms sont préremplis ("Joueur 1",
+  "Joueur 2"...) : tu peux les changer.
+- Un nom vide, ou deux noms identiques (même avec des majuscules différentes),
+  sont refusés avec un message.
+- Clique sur "Commencer" (ou appuie sur Entrée).
 
-2. Clique sur une tuile de ta main : elle est entourée en bleu.
+PASSER L'ORDINATEUR :
+- Au début de la partie, et après chaque coup validé, la main est cachée. Un
+  encadré bleu indique "Passe l'ordinateur à X". Le plateau et les scores restent
+  visibles (ce sont des informations publiques).
+- Le joueur concerné clique sur "Je suis X, afficher ma main" : sa main apparaît.
+- Le premier joueur est celui qui peut former la plus longue ligne avec sa main.
 
-3. Clique sur une case du plateau pour la poser.
+JOUER SON TOUR :
+
+1. Clique sur une tuile de ta main : elle est entourée en bleu.
+
+2. Clique sur une case du plateau pour la poser.
    - Au tout premier coup, tu peux poser n'importe où. La case du milieu est
      simplement suggérée (en vert).
    - Ensuite, les cases vertes indiquent où la tuile choisie peut aller.
      Tu peux aussi cliquer ailleurs : l'aperçu te dira si c'est valide.
 
-4. Pose d'autres tuiles de ta main sur la même ligne ou la même colonne.
+3. Pose d'autres tuiles de ta main sur la même ligne ou la même colonne.
    Les tuiles posées pendant ton tour ont un contour bleu pointillé.
 
-5. Lis l'aperçu sous ta main :
+4. Lis l'aperçu sous ta main :
    - "Coup valide. Points : N" : tu peux valider.
    - Un message d'erreur en rouge : le coup n'est pas valide en l'état.
 
-6. Pour reprendre une tuile posée : clique dessus.
+5. Pour reprendre une tuile posée : clique dessus.
    "Annuler le coup" reprend toutes les tuiles posées pendant ce tour.
 
-7. "Valider le coup" applique le coup, ajoute les points, complète ta main et
-   passe au joueur suivant. Les scores sont en bas de page.
+6. "Valider le coup" applique le coup, ajoute les points, complète ta main et
+   cache la main avant de passer au joueur suivant. Les scores (classement)
+   sont en bas de page.
+
+FIN DE PARTIE :
+- La partie s'arrête quand la pioche est vide et qu'un joueur pose sa dernière
+  tuile (il gagne 6 points de bonus).
+- L'écran affiche "Partie terminée", le gagnant ("Gagnant : X") ou l'égalité
+  ("Égalité : X, Y"), et le classement. Les joueurs à égalité ont le même rang.
+- "Nouvelle partie" ramène à l'écran de démarrage avec les mêmes joueurs.
 
 ÉCHANGER DES TUILES (au lieu de poser) :
 
@@ -116,18 +139,30 @@ plus de quelques pixels déplace le plateau et ne pose rien.
   Un plateau rempli par une partie jouée au hasard, pour essayer le
   déplacement et le zoom sur un plateau bien garni.
 
+- http://localhost:5173/#almost
+  Une partie à 3 joueurs (Ann, Bob, Cleo) dont la pioche est déjà vide. Sert à
+  jouer les derniers coups à la main : on peut vérifier que "Échanger des
+  tuiles" est grisé, et provoquer la fin de partie en posant la dernière tuile.
+
+- http://localhost:5173/#end
+  Une partie déjà terminée, pour voir l'écran de fin (gagnant, classement,
+  bouton "Nouvelle partie").
+
+Après avoir changé la fin de l'adresse (#gallery, #almost...), recharge la page
+(F5) pour que le changement soit pris en compte.
+
 (Si Vite a choisi un autre port, remplace 5173 par ce numéro.)
 
 
 5. CE QUI N'EST PAS ENCORE DISPONIBLE
 -------------------------------------
 
-- Le choix du nombre de joueurs et des noms (toujours deux joueurs).
-- L'écran "Passe l'ordinateur à ..." : pour l'instant la main du joueur suivant
-  s'affiche tout de suite, sans cacher celle du joueur précédent.
+- Les réglages de la partie (exemplaires par combinaison, taille de la main,
+  taille de la carte) : la partie utilise toujours les valeurs par défaut
+  (3 exemplaires, main de 6 tuiles, carte de 60 x 60).
 - Poser une tuile au clavier (on peut choisir une tuile dans la main au
   clavier, mais pas viser une case du plateau).
-- Un vrai écran de fin de partie (il n'y a qu'un bandeau avec le gagnant).
+- Les animations, les sons et un affichage adapté au téléphone.
 - Le réseau : jouer à plusieurs depuis des ordinateurs différents.
 
 Le glisser-déposer des tuiles ne sera pas développé : la pose se fait

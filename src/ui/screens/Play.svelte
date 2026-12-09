@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { standings, winners } from '../../engine/standings';
+  import { winners } from '../../engine/standings';
   import { t } from '../../i18n';
   import Board from '../components/Board.svelte';
   import Hand from '../components/Hand.svelte';
+  import Standings from '../components/Standings.svelte';
   import { errorMessage } from '../errors';
   import type { GameStore } from '../store/game.svelte';
 
-  let { game }: { game: GameStore } = $props();
+  let { game, onnewgame }: { game: GameStore; onnewgame: () => void } = $props();
 
   const preview = $derived.by(() => {
     const evaluation = game.evaluation;
@@ -23,13 +24,19 @@
     if (evaluation.status === 'invalid') return errorMessage(evaluation.code);
     return t('play.exchange.hint');
   });
+
+  const result = $derived.by(() => {
+    const names = winners(game.state);
+    const key = names.length > 1 ? 'play.tie' : 'play.winner';
+    return t(key, { names: names.join(', ') });
+  });
 </script>
 
 <section class="play">
   <header>
     {#if game.state.phase === 'finished'}
       <h2>{t('play.finished')}</h2>
-      <p>{t('play.winners', { names: winners(game.state).join(', ') })}</p>
+      <p class="result">{result}</p>
     {:else}
       <h2>{t('play.turnOf', { name: game.current.id })}</h2>
       <p>{t('play.bag', { count: game.state.bag.length })}</p>
@@ -44,7 +51,19 @@
     oncellclick={(cell) => game.clickCell(cell)}
   />
 
-  {#if game.state.phase === 'playing'}
+  {#if game.state.phase === 'finished'}
+    <div class="panel">
+      <button type="button" class="primary" onclick={onnewgame}>{t('play.newGame')}</button>
+    </div>
+  {:else if game.handHidden}
+    <div class="panel handover" role="status">
+      <p class="handover-title">{t('play.handover.title', { name: game.current.id })}</p>
+      <p>{t('play.handover.note')}</p>
+      <button type="button" class="primary" onclick={() => game.revealHand()}>
+        {t('play.handover.reveal', { name: game.current.id })}
+      </button>
+    </div>
+  {:else}
     <div class="panel">
       <Hand
         tiles={game.remaining}
@@ -103,16 +122,30 @@
   {/if}
 
   <h3>{t('play.scores')}</h3>
-  <ol class="scores">
-    {#each standings(game.state) as entry (entry.playerId)}
-      <li>{t('play.scoreLine', { name: entry.playerId, score: entry.score })}</li>
-    {/each}
-  </ol>
+  <Standings state={game.state} />
 </section>
 
 <style>
   .panel {
     margin: 1rem 0;
+  }
+
+  .handover {
+    padding: 1rem;
+    border: 2px solid #2563eb;
+    border-radius: 12px;
+    background: #eff6ff;
+  }
+
+  .handover-title {
+    margin-top: 0;
+    font-size: 1.25rem;
+    font-weight: bold;
+  }
+
+  .result {
+    font-size: 1.25rem;
+    font-weight: bold;
   }
 
   .preview {
@@ -129,7 +162,8 @@
     gap: 8px;
   }
 
-  .actions button {
+  .actions button,
+  .primary {
     padding: 0.5rem 1rem;
     cursor: pointer;
   }
