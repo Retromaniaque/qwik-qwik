@@ -8,6 +8,15 @@
     "defaultName": "Joueur {n}",
     "playerCount": "Nombre de joueurs",
     "playerName": "Nom du joueur {n}",
+    "notEnoughTiles": "Pas assez de tuiles : {total} au total, il en faut au moins {needed} pour donner {hand} tuiles à chacun des {players} joueurs.",
+    "settings": {
+      "title": "Réglages de la partie",
+      "copies": "Exemplaires par combinaison (1 à 6)",
+      "handSize": "Taille de la main (4 à 8)",
+      "mapSize": "Taille de la carte (paire, 16 à 128)",
+      "summary": "Tuiles au total : {total}. Minimum pour les mains : {needed}.",
+      "mapSmall": "La carte est petite par rapport au nombre de tuiles : < 4 cases par tuile."
+    },
     "errors": {
       "EMPTY_NAME": "Chaque joueur doit avoir un nom.",
       "DUPLICATE_NAME": "Deux joueurs ne peuvent pas avoir le même nom."

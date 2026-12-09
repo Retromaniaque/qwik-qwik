@@ -1,9 +1,10 @@
 ﻿<script lang="ts">
-  import { DEFAULT_CONFIG } from '../engine/config';
+  import type { GameConfig } from '../engine/config';
   import { createGame } from '../engine/game';
   import { t } from '../i18n';
   import { devGameFor } from './dev';
   import { errorMessage } from './errors';
+  import { DEFAULT_SETTINGS, type HostSettings } from './model/lobbySettings';
   import BoardDemo from './screens/BoardDemo.svelte';
   import Gallery from './screens/Gallery.svelte';
   import Play from './screens/Play.svelte';
@@ -26,18 +27,28 @@
   let screen: Screen = $state(startScreen());
   let game: GameStore | undefined = $state.raw(devGame ? new GameStore(devGame) : undefined);
   let lastNames: string[] = $state(devGame ? devGame.players.map((p) => p.id) : []);
+  let lastSettings: HostSettings = $state(
+    devGame
+      ? {
+          copies: devGame.config.copies,
+          handSize: devGame.config.handSize,
+          mapSize: devGame.config.mapSize,
+        }
+      : DEFAULT_SETTINGS,
+  );
   let setupError: string | undefined = $state();
 
-  function startGame(names: string[]): void {
+  function startGame(names: string[], config: GameConfig): void {
     // The seed is chosen here, outside the engine, which never calls Math.random().
     const seed = Math.floor(Math.random() * 2 ** 31);
-    const created = createGame(DEFAULT_CONFIG, names, seed);
+    const created = createGame(config, names, seed);
     if (!created.ok) {
       setupError = errorMessage(created.error.code);
       return;
     }
     setupError = undefined;
     lastNames = names;
+    lastSettings = { copies: config.copies, handSize: config.handSize, mapSize: config.mapSize };
     game = new GameStore(created.value);
     screen = 'play';
   }
@@ -51,7 +62,12 @@
 <main>
   <h1>{t('app.title')}</h1>
   {#if screen === 'setup'}
-    <Setup onstart={startGame} initialNames={lastNames} error={setupError} />
+    <Setup
+      onstart={startGame}
+      initialNames={lastNames}
+      initialSettings={lastSettings}
+      error={setupError}
+    />
   {:else if screen === 'play' && game}
     <Play {game} onnewgame={newGame} />
   {:else if screen === 'gallery'}

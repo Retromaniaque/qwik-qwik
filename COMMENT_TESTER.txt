@@ -7,8 +7,8 @@ Il est mis à jour à chaque fois que la procédure de test change.
 Dernière mise à jour : une partie complète est jouable sur un seul écran, de 2 à
 8 joueurs : choix des joueurs, pose de tuiles par clic-clic, échange, écran
 "Passe l'ordinateur" qui cache la main entre les tours, et écran de fin avec le
-classement. Il reste le réglage de la partie (taille de la main, de la carte...)
-et le réseau.
+classement. L'écran de démarrage propose aussi les réglages de la partie
+(exemplaires, taille de la main, taille de la carte). Il reste le réseau.
 
 
 1. LANCER LE JEU
@@ -50,7 +50,21 @@ DÉMARRER :
   "Joueur 2"...) : tu peux les changer.
 - Un nom vide, ou deux noms identiques (même avec des majuscules différentes),
   sont refusés avec un message.
-- Clique sur "Commencer" (ou appuie sur Entrée).
+- Règle la partie dans "Réglages de la partie" (voir plus bas), puis clique sur
+  "Commencer" (ou appuie sur Entrée).
+
+RÉGLAGES DE LA PARTIE :
+- Exemplaires par combinaison : de 1 à 6 (défaut 3).
+- Taille de la main : de 4 à 8 (défaut 6).
+- Taille de la carte : paire, de 16 à 128 (défaut 60).
+- Une ligne indique le nombre total de tuiles et le minimum nécessaire pour
+  donner une main à chaque joueur.
+- Si les tuiles ne suffisent pas (par exemple 1 exemplaire et 8 joueurs), un
+  message rouge l'explique et "Commencer" est grisé. Une valeur hors plage ou
+  un champ vide bloque aussi le lancement.
+- Si la carte offre moins de 4 cases par tuile (par exemple 16 avec 3
+  exemplaires), un avertissement orange apparaît, mais tu peux quand même jouer.
+- "Nouvelle partie" garde les noms et les réglages de la partie précédente.
 
 PASSER L'ORDINATEUR :
 - Au début de la partie, et après chaque coup validé, la main est cachée. Un
@@ -157,9 +171,7 @@ Après avoir changé la fin de l'adresse (#gallery, #almost...), recharge la pag
 5. CE QUI N'EST PAS ENCORE DISPONIBLE
 -------------------------------------
 
-- Les réglages de la partie (exemplaires par combinaison, taille de la main,
-  taille de la carte) : la partie utilise toujours les valeurs par défaut
-  (3 exemplaires, main de 6 tuiles, carte de 60 x 60).
+- La salle d'attente en réseau (liste des joueurs connectés, lien d'invitation).
 - Poser une tuile au clavier (on peut choisir une tuile dans la main au
   clavier, mais pas viser une case du plateau).
 - Les animations, les sons et un affichage adapté au téléphone.
