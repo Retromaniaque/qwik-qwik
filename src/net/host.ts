@@ -87,9 +87,14 @@ export class Host {
     this.attach({ channel, isLocal: true, seat: undefined });
   }
 
-  /** Changes the game settings. Only possible in the lobby. */
+  /**
+   * Changes the game settings. Only possible in the lobby, and only with whole numbers: the
+   * values are sent to the players, so they must survive JSON (NaN would not). Whether the
+   * game can start with them is checked by `start()`.
+   */
   setSettings(settings: HostSettings): boolean {
     if (this.game) return false;
+    if (!Object.values(settings).every(Number.isInteger)) return false;
     this.settings = settings;
     this.broadcast();
     return true;

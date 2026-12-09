@@ -24,6 +24,8 @@
   },
   "play": {
     "turnOf": "Tour de {name}",
+    "yourTurn": "C'est ton tour",
+    "waiting": "C'est à {name} de jouer.",
     "bag": "Pioche : {count}",
     "hand": "Main de {name}",
     "validate": "Valider le coup",

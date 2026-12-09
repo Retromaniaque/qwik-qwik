@@ -1,15 +1,31 @@
 <script lang="ts">
-  import { winners } from '../../engine/standings';
   import { t } from '../../i18n';
   import Board from '../components/Board.svelte';
   import Hand from '../components/Hand.svelte';
   import Standings from '../components/Standings.svelte';
   import { errorMessage } from '../errors';
-  import type { GameStore } from '../store/game.svelte';
+  import type { TurnStore } from '../store/turn.svelte';
 
-  let { game, onnewgame }: { game: GameStore; onnewgame: () => void } = $props();
+  let {
+    game,
+    onnewgame,
+    exitLabel = t('play.newGame'),
+    handover,
+  }: {
+    game: TurnStore;
+    onnewgame: () => void;
+    /** Text of the button shown when the game is over. */
+    exitLabel?: string;
+    /** Single-screen mode only: hides the hand between turns. */
+    handover?: { readonly hidden: boolean; readonly onreveal: () => void };
+  } = $props();
+
+  const waiting = $derived(
+    game.canAct ? undefined : t('play.waiting', { name: game.nameOf(game.currentId) }),
+  );
 
   const preview = $derived.by(() => {
+    if (waiting) return waiting;
     const evaluation = game.evaluation;
     if (evaluation.status === 'valid')
       return t('play.preview.valid', { points: evaluation.points });
@@ -18,6 +34,7 @@
   });
 
   const exchangePreview = $derived.by(() => {
+    if (waiting) return waiting;
     const evaluation = game.exchangeEvaluation;
     if (evaluation.status === 'valid')
       return t('play.exchange.count', { count: game.exchangeTiles.length });
@@ -26,7 +43,7 @@
   });
 
   const result = $derived.by(() => {
-    const names = winners(game.state);
+    const names = game.view.winners.map((id) => game.nameOf(id));
     const key = names.length > 1 ? 'play.tie' : 'play.winner';
     return t(key, { names: names.join(', ') });
   });
@@ -34,33 +51,39 @@
 
 <section class="play">
   <header>
-    {#if game.state.phase === 'finished'}
+    {#if game.view.phase === 'finished'}
       <h2>{t('play.finished')}</h2>
       <p class="result">{result}</p>
     {:else}
-      <h2>{t('play.turnOf', { name: game.current.id })}</h2>
-      <p>{t('play.bag', { count: game.state.bag.length })}</p>
+      <h2>
+        {game.canAct && game.isOnline
+          ? t('play.yourTurn')
+          : t('play.turnOf', { name: game.nameOf(game.currentId) })}
+      </h2>
+      <p>{t('play.bag', { count: game.view.bagCount })}</p>
     {/if}
   </header>
 
   <Board
-    board={game.state.board}
-    mapSize={game.state.config.mapSize}
+    board={game.view.board}
+    mapSize={game.view.config.mapSize}
     pending={game.pending}
     hints={game.hints}
     oncellclick={(cell) => game.clickCell(cell)}
   />
 
-  {#if game.state.phase === 'finished'}
+  {#if game.view.phase === 'finished'}
     <div class="panel">
-      <button type="button" class="primary" onclick={onnewgame}>{t('play.newGame')}</button>
+      <button type="button" class="primary" onclick={onnewgame}>{exitLabel}</button>
     </div>
-  {:else if game.handHidden}
+  {:else if handover?.hidden}
     <div class="panel handover" role="status">
-      <p class="handover-title">{t('play.handover.title', { name: game.current.id })}</p>
+      <p class="handover-title">
+        {t('play.handover.title', { name: game.nameOf(game.currentId) })}
+      </p>
       <p>{t('play.handover.note')}</p>
-      <button type="button" class="primary" onclick={() => game.revealHand()}>
-        {t('play.handover.reveal', { name: game.current.id })}
+      <button type="button" class="primary" onclick={handover.onreveal}>
+        {t('play.handover.reveal', { name: game.nameOf(game.currentId) })}
       </button>
     </div>
   {:else}
@@ -68,7 +91,7 @@
       <Hand
         tiles={game.remaining}
         selectedIndices={game.selectedIndices}
-        owner={game.current.id}
+        owner={game.nameOf(game.view.you)}
         onselect={(index) => game.selectTile(index)}
       />
 
@@ -122,7 +145,7 @@
   {/if}
 
   <h3>{t('play.scores')}</h3>
-  <Standings state={game.state} />
+  <Standings players={game.view.players} nameOf={(id) => game.nameOf(id)} />
 </section>
 
 <style>

@@ -69,7 +69,11 @@
       error={setupError}
     />
   {:else if screen === 'play' && game}
-    <Play {game} onnewgame={newGame} />
+    <Play
+      {game}
+      onnewgame={newGame}
+      handover={{ hidden: game.handHidden, onreveal: () => game?.revealHand() }}
+    />
   {:else if screen === 'gallery'}
     <Gallery />
   {:else if screen === 'board-demo'}

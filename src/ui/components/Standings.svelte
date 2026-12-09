@@ -1,15 +1,22 @@
 <script lang="ts">
   import { standings } from '../../engine/standings';
-  import type { GameState } from '../../engine/types';
+  import type { PlayerId } from '../../engine/types';
   import { t } from '../../i18n';
 
-  let { state }: { state: GameState } = $props();
+  let {
+    players,
+    nameOf = (id) => id,
+  }: {
+    players: readonly { readonly id: PlayerId; readonly score: number }[];
+    /** Display name of a player (the id by default). */
+    nameOf?: (id: PlayerId) => string;
+  } = $props();
 </script>
 
 <ol class="standings">
-  {#each standings(state) as entry (entry.playerId)}
+  {#each standings({ players }) as entry (entry.playerId)}
     <li class:leader={entry.rank === 1}>
-      {t('play.rank', { rank: entry.rank, name: entry.playerId, score: entry.score })}
+      {t('play.rank', { rank: entry.rank, name: nameOf(entry.playerId), score: entry.score })}
     </li>
   {/each}
 </ol>

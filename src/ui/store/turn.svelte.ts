@@ -41,6 +41,16 @@ export abstract class TurnStore {
     return this.readView();
   }
 
+  /** True in network mode: the screen belongs to one player, who may have to wait their turn. */
+  get isOnline(): boolean {
+    return false;
+  }
+
+  /** Whether the player in front of the screen may play now. */
+  get canAct(): boolean {
+    return true;
+  }
+
   mode: TurnMode = $state('place');
   /** Tiles laid on the board this turn, not confirmed yet. */
   pending: PendingMove = $state.raw([]);
@@ -82,7 +92,10 @@ export abstract class TurnStore {
   );
   /** Exchanging needs a running game, no tile laid on the board and something in the bag. */
   canStartExchange: boolean = $derived(
-    this.view.phase === 'playing' && this.pending.length === 0 && this.view.bagCount > 0,
+    this.canAct &&
+      this.view.phase === 'playing' &&
+      this.pending.length === 0 &&
+      this.view.bagCount > 0,
   );
   /** Cells to highlight for the selected tile. */
   hints: Coord[] = $derived(this.computeHints());
@@ -105,6 +118,7 @@ export abstract class TurnStore {
    * adds it to or removes it from the tiles to exchange.
    */
   selectTile(index: number): void {
+    if (!this.canAct) return;
     if (this.mode === 'exchange') {
       this.exchangeIndices = toggleIndex(this.exchangeIndices, index);
       return;
@@ -117,7 +131,7 @@ export abstract class TurnStore {
    * (anywhere free on the map; the preview tells whether the move is valid).
    */
   clickCell(coord: Coord): void {
-    if (this.mode !== 'place' || this.view.phase === 'finished') return;
+    if (!this.canAct || this.mode !== 'place' || this.view.phase === 'finished') return;
     if (this.pending.some((p) => sameCoord(p.coord, coord))) {
       this.pending = withoutPendingAt(this.pending, coord);
       this.selectedIndex = undefined;
@@ -138,7 +152,7 @@ export abstract class TurnStore {
 
   /** Confirms the move if the preview says it is valid. Returns whether it was accepted. */
   commit(): boolean {
-    if (this.mode !== 'place' || this.evaluation.status !== 'valid') return false;
+    if (!this.canAct || this.mode !== 'place' || this.evaluation.status !== 'valid') return false;
     return this.submit({ type: 'place', tiles: this.pending });
   }
 
@@ -158,7 +172,9 @@ export abstract class TurnStore {
 
   /** Confirms the exchange if the preview says it is valid. Returns whether it was accepted. */
   confirmExchange(): boolean {
-    if (this.mode !== 'exchange' || this.exchangeEvaluation.status !== 'valid') return false;
+    if (!this.canAct || this.mode !== 'exchange' || this.exchangeEvaluation.status !== 'valid') {
+      return false;
+    }
     return this.submit({ type: 'exchange', tiles: this.exchangeTiles });
   }
 

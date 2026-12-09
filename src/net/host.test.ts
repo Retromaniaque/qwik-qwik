@@ -117,6 +117,17 @@ describe('lobby', () => {
     });
   });
 
+  it('does not accept settings that are not whole numbers', () => {
+    const host = makeHost();
+    const [ann] = joined(host, ['Ann']) as [TestClient];
+    const before = host.hostSettings;
+    expect(host.setSettings({ copies: Number.NaN, handSize: 6, mapSize: 60 })).toBe(false);
+    expect(host.hostSettings).toBe(before);
+    expect(ann.inbox.every((m) => m.type !== 'lobby' || Number.isInteger(m.settings.copies))).toBe(
+      true,
+    );
+  });
+
   it('ignores invalid messages and logs them', () => {
     const log: string[] = [];
     const host = makeHost(log);
