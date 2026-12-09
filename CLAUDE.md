@@ -147,6 +147,6 @@ La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernièr
 3. Salle d'attente et réglages de l'hôte. **Fait** pour les réglages (écran de démarrage, avertissement de carte petite sous 4 cases par tuile) ; la liste des joueurs connectés viendra avec le réseau.
 4. Réseau : création de partie, lien d'invitation, synchronisation, reconnexion, reprise. **Fait** (reste à vérifier avec de vrais joueurs sur des ordinateurs différents, ce qui demande la publication).
 5. Finitions : animations, sons, accessibilité, mobile.
-6. Publication.
+6. Publication. **Faite** : le jeu est en ligne sur GitHub Pages (voir « Publication »). Reste à le tester avec de vrais joueurs sur des ordinateurs différents.
 
 Hors périmètre pour l'instant, mais l'architecture ne doit pas l'empêcher : classement, joueurs contrôlés par l'ordinateur, comptes, serveur central.

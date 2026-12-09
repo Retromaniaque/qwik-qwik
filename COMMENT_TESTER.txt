@@ -142,9 +142,14 @@ ordinateur joue les deux joueurs). Pour 3 joueurs ou plus, utilise des
 navigateurs différents (par exemple Edge, Chrome et Firefox, ou une fenêtre de
 navigation privée) : deux onglets du même navigateur partagent leur mémoire
 locale, et le deuxième invité reprendrait la place du premier.
-Le lien d'invitation affiche l'adresse du jeu : un ami sur un autre ordinateur
-ne pourra l'utiliser qu'une fois le jeu publié (étape 6), car "localhost"
-désigne toujours l'ordinateur de celui qui l'ouvre.
+Avec "npm run dev", le lien d'invitation contient "localhost", qui désigne
+l'ordinateur de celui qui l'ouvre : un ami ne peut pas l'utiliser.
+
+POUR JOUER AVEC DE VRAIS AMIS : le jeu est publié à l'adresse
+https://retromaniaque.github.io/qwik-qwik/ (mise à jour automatique à chaque
+envoi sur GitHub). Ouvre cette adresse, crée une partie, et envoie à tes amis
+le lien d'invitation affiché dans la salle d'attente (ou le code à 4
+caractères, à taper sur la page d'accueil). Chacun joue depuis son ordinateur.
 
 CRÉER UNE PARTIE (l'hôte) :
 1. Sur la page d'accueil, écris ton nom dans "Ton nom", puis clique sur
@@ -255,8 +260,6 @@ Après avoir changé la fin de l'adresse (#gallery, #almost...), recharge la pag
 5. CE QUI N'EST PAS ENCORE DISPONIBLE
 -------------------------------------
 
-- Le test avec de vrais joueurs sur des ordinateurs différents (il demande que le
-  jeu soit publié, étape 6).
 - Poser une tuile au clavier (on peut choisir une tuile dans la main au
   clavier, mais pas viser une case du plateau).
 - Les animations, les sons et un affichage adapté au téléphone.
