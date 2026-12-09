@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../../i18n';
   import { OnlineStore, type OnlineSession } from '../store/online.svelte';
+  import HostControls from '../components/HostControls.svelte';
   import Play from './Play.svelte';
 
   let { session, onexit }: { session: OnlineSession; onexit: () => void } = $props();
@@ -16,3 +17,7 @@
 </script>
 
 <Play game={store} onnewgame={onexit} exitLabel={t('online.backHome')} />
+
+{#if session.isHost && store.view.phase === 'playing'}
+  <HostControls {session} />
+{/if}

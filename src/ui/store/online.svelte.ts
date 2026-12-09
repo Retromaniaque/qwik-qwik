@@ -1,6 +1,6 @@
 import type { Channel } from '../../net/channel';
 import { Client, type ClientState } from '../../net/client';
-import type { Host, StartResult } from '../../net/host';
+import type { ControlResult, Host, StartResult } from '../../net/host';
 import type { HostSettings } from '../../engine/settings';
 import type { Action, PlayerId } from '../../engine/types';
 import type { GameView } from '../../engine/view';
@@ -69,6 +69,21 @@ export class OnlineSession {
   /** Host only: starts the game with the players present. */
   start(): StartResult {
     return this.host ? this.host.start() : { ok: false, code: 'NOT_HOST' };
+  }
+
+  /** Host only: sends a player away (from the lobby or from a running game). */
+  kick(id: PlayerId): ControlResult {
+    return this.host ? this.host.kick(id) : { ok: false, code: 'NOT_HOST' };
+  }
+
+  /** Host only: passes the turn of a player who is disconnected. */
+  skipDisconnectedTurn(): ControlResult {
+    return this.host ? this.host.skipDisconnectedTurn() : { ok: false, code: 'NOT_HOST' };
+  }
+
+  /** Host only: ends the game now, with the scores as they are. */
+  endGame(): ControlResult {
+    return this.host ? this.host.endGameNow() : { ok: false, code: 'NOT_HOST' };
   }
 
   /** Host only: changes the game settings (in the lobby). */

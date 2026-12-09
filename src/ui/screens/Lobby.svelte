@@ -26,6 +26,12 @@
     if (!same) session.setSettings(changed);
   }
 
+  function kick(id: string, name: string): void {
+    if (!confirm(t('hostControls.confirmKick', { name }))) return;
+    const result = session.kick(id);
+    startError = result.ok ? undefined : errorMessage(result.code);
+  }
+
   function start(): void {
     const result = session.start();
     startError = result.ok ? undefined : errorMessage(result.code);
@@ -70,6 +76,11 @@
         {#if player.id === news.playerId}<em>{t('online.lobby.you')}</em>{/if}
         {#if player.isHost}<em>{t('online.lobby.host')}</em>{/if}
         {#if !player.connected}<em>{t('online.lobby.disconnected')}</em>{/if}
+        {#if session.isHost && !player.isHost}
+          <button type="button" class="small" onclick={() => kick(player.id, player.name)}>
+            {t('hostControls.kick', { name: player.name })}
+          </button>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -111,6 +122,11 @@
   button {
     padding: 0.5rem 1rem;
     cursor: pointer;
+  }
+
+  button.small {
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.5rem;
   }
 
   button:disabled {

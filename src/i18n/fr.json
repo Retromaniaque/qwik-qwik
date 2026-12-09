@@ -42,6 +42,15 @@
       "NETWORK": "Connexion impossible. Vérifie ta connexion internet et réessaie."
     }
   },
+  "hostControls": {
+    "title": "Contrôles de l'hôte",
+    "kick": "Exclure {name}",
+    "confirmKick": "Exclure {name} de la partie ? Ses tuiles retournent dans la pioche.",
+    "skip": "Passer le tour de {name}",
+    "skipHint": "Possible seulement quand le joueur dont c'est le tour est déconnecté.",
+    "end": "Terminer la partie",
+    "confirmEnd": "Terminer la partie maintenant ? Le classement se fait sur les scores actuels, sans bonus de dernière tuile."
+  },
   "online": {
     "connecting": "Connexion à la partie…",
     "kicked": "L'hôte t'a retiré de la partie.",

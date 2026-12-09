@@ -59,6 +59,23 @@ describe('OnlineSession', () => {
     expect(bob.state.view?.hand).toHaveLength(5);
   });
 
+  it('gives the host controls to the host only', () => {
+    const host = makeHost();
+    const ann = join(host, 'Ann', true);
+    const bob = join(host, 'Bob');
+    const cleo = join(host, 'Cleo');
+    ann.start();
+    expect(bob.kick('p3')).toEqual({ ok: false, code: 'NOT_HOST' });
+    expect(bob.endGame()).toEqual({ ok: false, code: 'NOT_HOST' });
+    expect(bob.skipDisconnectedTurn()).toEqual({ ok: false, code: 'NOT_HOST' });
+
+    expect(ann.kick('p3')).toEqual({ ok: true });
+    expect(cleo.state.status).toBe('kicked');
+    expect(bob.state.view?.players).toHaveLength(2);
+    expect(ann.endGame()).toEqual({ ok: true });
+    expect(bob.state.view?.phase).toBe('finished');
+  });
+
   it('runs the dispose callback when leaving', () => {
     const [, clientEnd] = createMemoryChannelPair();
     let disposed = 0;
