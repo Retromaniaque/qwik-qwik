@@ -5,7 +5,18 @@
   import Lobby from './Lobby.svelte';
   import OnlinePlay from './OnlinePlay.svelte';
 
-  let { session, onleave }: { session: OnlineSession; onleave: () => void } = $props();
+  let {
+    session,
+    onleave,
+    reconnecting = false,
+    onreconnect,
+  }: {
+    session: OnlineSession;
+    onleave: () => void;
+    /** The page is trying to get this player's seat back by itself. */
+    reconnecting?: boolean;
+    onreconnect?: () => void;
+  } = $props();
 
   const status = $derived(session.state.status);
 
@@ -30,6 +41,11 @@
   <p role="alert">{t('online.kicked')}</p>
 {:else}
   <p role="alert">{t('online.closed')}</p>
+  {#if reconnecting}
+    <p role="status">{t('online.reconnecting')}</p>
+  {:else if onreconnect && !session.isHost}
+    <p><button type="button" onclick={onreconnect}>{t('online.reconnect')}</button></p>
+  {/if}
 {/if}
 
 <p>

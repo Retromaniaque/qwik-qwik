@@ -26,6 +26,8 @@
   "home": {
     "title": "Que veux-tu faire ?",
     "single": "Jouer sur un seul écran",
+    "resume": "Reprendre la partie {code}",
+    "forget": "Oublier cette partie",
     "online": "Jouer en ligne",
     "invited": "Tu es invité à la partie {code} : entre ton nom, puis rejoins-la.",
     "name": "Ton nom",
@@ -44,6 +46,8 @@
     "connecting": "Connexion à la partie…",
     "kicked": "L'hôte t'a retiré de la partie.",
     "closed": "La connexion avec la partie est perdue.",
+    "reconnecting": "Reconnexion en cours…",
+    "reconnect": "Se reconnecter",
     "leave": "Quitter la partie",
     "backHome": "Retour à l'accueil",
     "confirmLeaveHost": "Si tu quittes, la partie s'arrête pour tous les joueurs. Quitter ?",

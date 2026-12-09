@@ -20,6 +20,8 @@ export interface OnlineSessionOptions {
   readonly code?: string | undefined;
   /** Called once when the session ends, to release the network. */
   readonly dispose?: (() => void) | undefined;
+  /** Called when the host gives this player their secret token (to keep it for a return). */
+  readonly onSeat?: ((token: string) => void) | undefined;
 }
 
 /** One player's online game, as seen by the interface: reactive state and the few actions. */
@@ -29,6 +31,7 @@ export class OnlineSession {
   readonly code: string | undefined;
   private readonly client: Client;
   private readonly dispose: (() => void) | undefined;
+  private left = false;
 
   constructor(options: OnlineSessionOptions) {
     this.host = options.host;
@@ -36,12 +39,19 @@ export class OnlineSession {
     this.dispose = options.dispose;
     this.client = new Client(options.channel, {
       onChange: (state) => {
+        const newToken = state.token !== undefined && state.token !== this.state.token;
         this.state = state;
+        if (newToken && state.token !== undefined) options.onSeat?.(state.token);
       },
       log: (message) => console.warn(message),
     });
     this.state = this.client.state;
     this.client.join(options.name, options.token);
+  }
+
+  /** True once the player left on purpose (as opposed to a connection that dropped). */
+  get hasLeft(): boolean {
+    return this.left;
   }
 
   get isHost(): boolean {
@@ -67,6 +77,7 @@ export class OnlineSession {
   }
 
   leave(): void {
+    this.left = true;
     this.client.leave();
     this.dispose?.();
   }

@@ -10,6 +10,9 @@
     onsingle,
     onhost,
     onjoin,
+    saved,
+    onresume,
+    onforget,
   }: {
     /** Code from an invitation link, if any. */
     initialCode?: string;
@@ -19,6 +22,10 @@
     onsingle: () => void;
     onhost: (name: string) => void;
     onjoin: (code: string, name: string) => void;
+    /** A game this browser can carry on (after a reload, for example). */
+    saved?: { readonly code: string };
+    onresume?: () => void;
+    onforget?: () => void;
   } = $props();
 
   let name = $state('');
@@ -56,6 +63,15 @@
 
 <section>
   <h2>{t('home.title')}</h2>
+
+  {#if saved}
+    <p class="saved">
+      <button type="button" class="primary" onclick={onresume} disabled={busy}>
+        {t('home.resume', { code: saved.code })}
+      </button>
+      <button type="button" onclick={onforget} disabled={busy}>{t('home.forget')}</button>
+    </p>
+  {/if}
 
   <p>
     <button type="button" class="primary" onclick={onsingle}>{t('home.single')}</button>

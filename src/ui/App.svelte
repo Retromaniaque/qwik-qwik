@@ -16,6 +16,7 @@
   import { GameStore } from './store/game.svelte';
   import type { OnlineSession } from './store/online.svelte';
   import { hostOnline, joinOnline } from './store/onlineConnect';
+  import { clearHostRecord, clearSeatRecord, loadHostRecord, loadSeatRecord } from './store/saved';
 
   type Screen = 'home' | 'setup' | 'play' | 'online' | 'gallery' | 'board-demo';
 
@@ -47,6 +48,16 @@
   // An invitation link ends with #CODE.
   const inviteCode = codeFromHash(location.hash) ?? '';
   let online: OnlineSession | undefined = $state.raw();
+  let reconnectTries = $state(0);
+
+  /** The game this browser could carry on: one it hosts, or a seat it holds. */
+  function findSavedGame(): { code: string } | undefined {
+    const hosted = loadHostRecord();
+    if (hosted) return { code: hosted.code };
+    const seat = loadSeatRecord();
+    return seat ? { code: seat.code } : undefined;
+  }
+  let saved: { code: string } | undefined = $state(findSavedGame());
   let connecting = $state(false);
   let homeError: string | undefined = $state();
 
@@ -68,8 +79,69 @@
     }
   }
 
+  function resume(): void {
+    const hosted = loadHostRecord();
+    const seat = loadSeatRecord();
+    if (hosted) {
+      const name = hosted.snapshot.seats.find((player) => player.isHost)?.name ?? '';
+      void connect(() => hostOnline(name, hosted));
+    } else if (seat) {
+      void connect(() => joinOnline(seat.code, seat.name, seat.token));
+    }
+  }
+
+  function forget(): void {
+    clearHostRecord();
+    clearSeatRecord();
+    saved = undefined;
+  }
+
+  /** A player who types the code of a game they already sat in gets their seat back. */
+  function join(code: string, name: string): void {
+    const seat = loadSeatRecord();
+    const token = seat?.code === code ? seat.token : undefined;
+    void connect(() => joinOnline(code, name, token));
+  }
+
+  const RECONNECT_ATTEMPTS = 20;
+
+  async function reconnectNow(): Promise<void> {
+    const seat = loadSeatRecord();
+    if (!seat || connecting) return;
+    try {
+      online = await joinOnline(seat.code, seat.name, seat.token);
+      reconnectTries = 0;
+    } catch {
+      reconnectTries += 1;
+    }
+  }
+
+  // A player whose link dropped tries to get their seat back by themselves, for a while.
+  $effect(() => {
+    const session = online;
+    if (!session || session.isHost || session.hasLeft) return;
+    if (session.state.status !== 'closed' || reconnectTries >= RECONNECT_ATTEMPTS) return;
+    const timer = setTimeout(() => void reconnectNow(), reconnectTries === 0 ? 1000 : 3000);
+    return () => clearTimeout(timer);
+  });
+
+  function manualReconnect(): void {
+    reconnectTries = 0;
+    void reconnectNow();
+  }
+
+  /** Leaving ends the host's game; a guest keeps their seat unless the game is over for them. */
   function leaveOnline(): void {
+    const session = online;
+    if (session?.isHost) {
+      clearHostRecord();
+    } else if (session) {
+      const { status, view, rejection } = session.state;
+      if (status !== 'playing' || view?.phase === 'finished' || rejection) clearSeatRecord();
+    }
     online = undefined;
+    reconnectTries = 0;
+    saved = findSavedGame();
     screen = 'home';
   }
 
@@ -103,10 +175,18 @@
       error={homeError}
       onsingle={() => (screen = 'setup')}
       onhost={(name) => connect(() => hostOnline(name))}
-      onjoin={(code, name) => connect(() => joinOnline(code, name))}
+      onjoin={join}
+      {saved}
+      onresume={resume}
+      onforget={forget}
     />
   {:else if screen === 'online' && online}
-    <Online session={online} onleave={leaveOnline} />
+    <Online
+      session={online}
+      onleave={leaveOnline}
+      reconnecting={reconnectTries < RECONNECT_ATTEMPTS}
+      onreconnect={manualReconnect}
+    />
   {:else if screen === 'setup'}
     <Setup
       onstart={startGame}

@@ -22,6 +22,9 @@ export interface HostSession {
 }
 
 const MAX_CODE_ATTEMPTS = 5;
+/** After a reload the signalling service may still hold the old registration for a while. */
+const RESUME_ATTEMPTS = 12;
+const RESUME_RETRY_MS = 3_000;
 const CONNECT_TIMEOUT_MS = 15_000;
 
 const iceServersSchema = z.array(
@@ -78,22 +81,33 @@ function openPeer(id: string | undefined): Promise<Peer> {
   });
 }
 
+export interface HostSessionOptions {
+  /** Take this code back (resuming a saved game) instead of drawing a new one. */
+  readonly code?: string;
+  readonly random?: () => number;
+}
+
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
- * Registers a new game on the public signalling service and calls `onChannel` for every
- * player who connects. The code is drawn at random; if it is already taken, another is tried.
+ * Registers a game on the public signalling service and calls `onChannel` for every player
+ * who connects. A new game draws a random code and tries another if it is taken. A resumed
+ * game keeps its code, and waits for the previous registration to expire if needed.
  */
 export async function openHostSession(
   onChannel: (channel: Channel) => void,
-  random: () => number = Math.random,
+  options: HostSessionOptions = {},
 ): Promise<HostSession> {
-  for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
-    const code = generateCode(random);
+  const attempts = options.code ? RESUME_ATTEMPTS : MAX_CODE_ATTEMPTS;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const code = options.code ?? generateCode(options.random ?? Math.random);
     let peer: Peer;
     try {
       peer = await openPeer(peerIdFromCode(code));
     } catch (error) {
-      if (isError(error, 'unavailable-id')) continue;
-      throw new ConnectError('NETWORK');
+      if (!isError(error, 'unavailable-id')) throw new ConnectError('NETWORK');
+      if (options.code) await wait(RESUME_RETRY_MS);
+      continue;
     }
     peer.on('connection', (connection) => onChannel(new PeerChannel(toLike(connection))));
     // The link to the signalling server can drop: players already connected are not affected,
