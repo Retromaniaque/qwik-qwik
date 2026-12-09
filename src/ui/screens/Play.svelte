@@ -15,6 +15,14 @@
     if (evaluation.status === 'invalid') return errorMessage(evaluation.code);
     return t('play.preview.empty');
   });
+
+  const exchangePreview = $derived.by(() => {
+    const evaluation = game.exchangeEvaluation;
+    if (evaluation.status === 'valid')
+      return t('play.exchange.count', { count: game.exchangeTiles.length });
+    if (evaluation.status === 'invalid') return errorMessage(evaluation.code);
+    return t('play.exchange.hint');
+  });
 </script>
 
 <section class="play">
@@ -40,27 +48,57 @@
     <div class="panel">
       <Hand
         tiles={game.remaining}
-        selectedIndex={game.selectedIndex}
+        selectedIndices={game.selectedIndices}
         owner={game.current.id}
         onselect={(index) => game.selectTile(index)}
       />
 
-      <p class="preview" class:invalid={game.evaluation.status === 'invalid'} aria-live="polite">
-        {preview}
-      </p>
-
-      <div class="actions">
-        <button
-          type="button"
-          onclick={() => game.commit()}
-          disabled={game.evaluation.status !== 'valid'}
+      {#if game.mode === 'exchange'}
+        <p
+          class="preview"
+          class:invalid={game.exchangeEvaluation.status === 'invalid'}
+          aria-live="polite"
         >
-          {t('play.validate')}
-        </button>
-        <button type="button" onclick={() => game.undoAll()} disabled={game.pending.length === 0}>
-          {t('play.undoAll')}
-        </button>
-      </div>
+          {exchangePreview}
+        </p>
+
+        <div class="actions">
+          <button
+            type="button"
+            onclick={() => game.confirmExchange()}
+            disabled={game.exchangeEvaluation.status !== 'valid'}
+          >
+            {t('play.exchange.confirm')}
+          </button>
+          <button type="button" onclick={() => game.cancelExchange()}>
+            {t('play.exchange.cancel')}
+          </button>
+        </div>
+      {:else}
+        <p class="preview" class:invalid={game.evaluation.status === 'invalid'} aria-live="polite">
+          {preview}
+        </p>
+
+        <div class="actions">
+          <button
+            type="button"
+            onclick={() => game.commit()}
+            disabled={game.evaluation.status !== 'valid'}
+          >
+            {t('play.validate')}
+          </button>
+          <button type="button" onclick={() => game.undoAll()} disabled={game.pending.length === 0}>
+            {t('play.undoAll')}
+          </button>
+          <button
+            type="button"
+            onclick={() => game.startExchange()}
+            disabled={!game.canStartExchange}
+          >
+            {t('play.exchange.start')}
+          </button>
+        </div>
+      {/if}
     </div>
   {/if}
 
@@ -87,6 +125,7 @@
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 

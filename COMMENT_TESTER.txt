@@ -5,8 +5,8 @@ Ce fichier explique comment lancer et essayer le jeu sur ton ordinateur.
 Il est mis à jour à chaque fois que la procédure de test change.
 
 Dernière mise à jour : le plateau, la pose de tuiles par clic-clic, l'aperçu du
-coup et la validation sont jouables. L'échange, le choix des joueurs et l'écran
-qui cache la main ne sont pas encore là.
+coup, la validation et l'échange de tuiles sont jouables. Le choix des joueurs
+et l'écran qui cache la main ne sont pas encore là.
 
 
 1. LANCER LE JEU
@@ -67,6 +67,20 @@ celui qui est indiqué dans le terminal.
 7. "Valider le coup" applique le coup, ajoute les points, complète ta main et
    passe au joueur suivant. Les scores sont en bas de page.
 
+ÉCHANGER DES TUILES (au lieu de poser) :
+
+1. Clique sur "Échanger des tuiles". Le bouton est grisé si tu as déjà posé des
+   tuiles sur le plateau pendant ce tour (clique d'abord sur "Annuler le coup")
+   ou si la pioche est vide.
+2. Clique les tuiles de ta main que tu veux échanger : elles s'entourent en
+   bleu. Un nouveau clic sur une tuile la retire de la sélection.
+3. Le texte sous la main indique "Tuiles à échanger : N". Si la pioche contient
+   moins de tuiles que ce que tu veux échanger, un message d'erreur l'explique
+   et la confirmation est bloquée.
+4. "Confirmer l'échange" : tu pioches d'abord de nouvelles tuiles, puis les
+   anciennes retournent dans la pioche. Le tour passe au joueur suivant, sans
+   point. "Annuler l'échange" te ramène à la pose de tuiles.
+
 Règles à connaître pour tes essais :
 - Une ligne valide a des tuiles de même couleur et de formes toutes
   différentes, ou de même forme et de couleurs toutes différentes.
@@ -108,7 +122,6 @@ plus de quelques pixels déplace le plateau et ne pose rien.
 5. CE QUI N'EST PAS ENCORE DISPONIBLE
 -------------------------------------
 
-- L'échange de tuiles avec la pioche (seule la pose est possible).
 - Le choix du nombre de joueurs et des noms (toujours deux joueurs).
 - L'écran "Passe l'ordinateur à ..." : pour l'instant la main du joueur suivant
   s'affiche tout de suite, sans cacher celle du joueur précédent.

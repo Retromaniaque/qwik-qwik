@@ -6,12 +6,12 @@
 
   let {
     tiles,
-    selectedIndex,
+    selectedIndices,
     owner,
     onselect,
   }: {
     tiles: readonly Tile[];
-    selectedIndex: number | undefined;
+    selectedIndices: readonly number[];
     owner: string;
     onselect: (index: number) => void;
   } = $props();
@@ -22,8 +22,8 @@
     <li>
       <button
         type="button"
-        class:selected={selectedIndex === index}
-        aria-pressed={selectedIndex === index}
+        class:selected={selectedIndices.includes(index)}
+        aria-pressed={selectedIndices.includes(index)}
         aria-label={tileLabel(tile)}
         onclick={() => onselect(index)}
       >

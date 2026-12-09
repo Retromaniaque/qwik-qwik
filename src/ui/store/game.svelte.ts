@@ -1,7 +1,9 @@
 import { getTile, isInBounds } from '../../engine/board';
 import { applyAction } from '../../engine/game';
+import { isFirstMove } from '../../engine/placement';
 import type { ErrorCode } from '../../engine/result';
 import type { Coord, GameState, PlayerState, Tile } from '../../engine/types';
+import { evaluateExchange, toggleIndex, type ExchangeEvaluation } from '../model/exchange';
 import {
   candidateCells,
   evaluatePending,
@@ -13,7 +15,9 @@ import {
   type Evaluation,
   type PendingMove,
 } from '../model/pendingMove';
-import { isFirstMove } from '../../engine/placement';
+
+/** What the current player is doing: laying tiles on the board, or choosing tiles to exchange. */
+export type TurnMode = 'place' | 'exchange';
 
 /**
  * Game state for the single-screen mode, plus the move being built by the current player.
@@ -21,20 +25,47 @@ import { isFirstMove } from '../../engine/placement';
  */
 export class GameStore {
   state: GameState = $state.raw() as GameState;
+  mode: TurnMode = $state('place');
   /** Tiles laid on the board this turn, not confirmed yet. */
   pending: PendingMove = $state.raw([]);
-  /** Index of the selected tile in `remaining`. */
+  /** Index of the selected tile in `remaining` (placing). */
   selectedIndex: number | undefined = $state();
+  /** Indices of the hand tiles chosen for an exchange. */
+  exchangeIndices: readonly number[] = $state.raw([]);
   /** Error of the last refused confirmation (should not happen: the preview prevents it). */
   lastError: ErrorCode | undefined = $state();
 
   current: PlayerState = $derived(this.state.players[this.state.currentPlayerIndex] as PlayerState);
+  /** The tiles shown in the hand: the hand minus the tiles laid on the board. */
   remaining: Tile[] = $derived(remainingHand(this.current.hand, this.pending));
   selectedTile: Tile | undefined = $derived(
     this.selectedIndex === undefined ? undefined : this.remaining[this.selectedIndex],
   );
+  /** Highlighted tiles of the hand, whatever the mode. */
+  selectedIndices: readonly number[] = $derived(
+    this.mode === 'exchange'
+      ? this.exchangeIndices
+      : this.selectedIndex === undefined
+        ? []
+        : [this.selectedIndex],
+  );
   evaluation: Evaluation = $derived(
     evaluatePending(this.state.board, this.state.config, this.current.hand, this.pending),
+  );
+  exchangeTiles: Tile[] = $derived(
+    this.exchangeIndices.flatMap((index) => {
+      const tile = this.remaining[index];
+      return tile ? [tile] : [];
+    }),
+  );
+  exchangeEvaluation: ExchangeEvaluation = $derived(
+    this.mode === 'exchange'
+      ? evaluateExchange(this.state, this.current.id, this.exchangeTiles)
+      : { status: 'empty' },
+  );
+  /** Exchanging needs a running game, no tile laid on the board and something in the bag. */
+  canStartExchange: boolean = $derived(
+    this.state.phase === 'playing' && this.pending.length === 0 && this.state.bag.length > 0,
   );
   /** Cells to highlight for the selected tile. */
   hints: Coord[] = $derived(this.computeHints());
@@ -45,7 +76,7 @@ export class GameStore {
 
   private computeHints(): Coord[] {
     const tile = this.selectedTile;
-    if (!tile || this.state.phase === 'finished') return [];
+    if (this.mode !== 'place' || !tile || this.state.phase === 'finished') return [];
     if (this.pending.length === 0 && isFirstMove(this.state.board)) {
       return [firstMoveHint(this.state.config)];
     }
@@ -58,8 +89,15 @@ export class GameStore {
     );
   }
 
-  /** Selects a tile of the hand, or unselects it when it is already selected. */
+  /**
+   * Click on a tile of the hand. When placing, selects it (or unselects it); when exchanging,
+   * adds it to or removes it from the tiles to exchange.
+   */
   selectTile(index: number): void {
+    if (this.mode === 'exchange') {
+      this.exchangeIndices = toggleIndex(this.exchangeIndices, index);
+      return;
+    }
     this.selectedIndex = this.selectedIndex === index ? undefined : index;
   }
 
@@ -68,7 +106,7 @@ export class GameStore {
    * (anywhere free on the map; the preview tells whether the move is valid).
    */
   clickCell(coord: Coord): void {
-    if (this.state.phase === 'finished') return;
+    if (this.mode !== 'place' || this.state.phase === 'finished') return;
     if (this.pending.some((p) => sameCoord(p.coord, coord))) {
       this.pending = withoutPendingAt(this.pending, coord);
       this.selectedIndex = undefined;
@@ -89,16 +127,51 @@ export class GameStore {
 
   /** Confirms the move if the preview says it is valid. Returns whether it was applied. */
   commit(): boolean {
-    if (this.evaluation.status !== 'valid') return false;
+    if (this.mode !== 'place' || this.evaluation.status !== 'valid') return false;
     const result = applyAction(this.state, this.current.id, { type: 'place', tiles: this.pending });
     if (!result.ok) {
       this.lastError = result.error.code;
       return false;
     }
-    this.state = result.value;
+    this.endTurnWith(result.value);
+    return true;
+  }
+
+  /** Switches to the exchange mode, if an exchange is possible right now. */
+  startExchange(): void {
+    if (!this.canStartExchange) return;
+    this.mode = 'exchange';
+    this.selectedIndex = undefined;
+    this.exchangeIndices = [];
+  }
+
+  /** Goes back to placing tiles, forgetting the tiles chosen for the exchange. */
+  cancelExchange(): void {
+    this.mode = 'place';
+    this.exchangeIndices = [];
+  }
+
+  /** Confirms the exchange if the preview says it is valid. Returns whether it was applied. */
+  confirmExchange(): boolean {
+    if (this.mode !== 'exchange' || this.exchangeEvaluation.status !== 'valid') return false;
+    const result = applyAction(this.state, this.current.id, {
+      type: 'exchange',
+      tiles: this.exchangeTiles,
+    });
+    if (!result.ok) {
+      this.lastError = result.error.code;
+      return false;
+    }
+    this.endTurnWith(result.value);
+    return true;
+  }
+
+  private endTurnWith(next: GameState): void {
+    this.state = next;
+    this.mode = 'place';
     this.pending = [];
     this.selectedIndex = undefined;
+    this.exchangeIndices = [];
     this.lastError = undefined;
-    return true;
   }
 }

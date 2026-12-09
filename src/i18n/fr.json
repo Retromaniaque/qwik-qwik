@@ -20,6 +20,13 @@
     "preview": {
       "empty": "Choisis une tuile de ta main, puis une case du plateau.",
       "valid": "Coup valide. Points : {points}"
+    },
+    "exchange": {
+      "start": "Échanger des tuiles",
+      "hint": "Choisis les tuiles de ta main à échanger avec la pioche.",
+      "count": "Tuiles à échanger : {count}",
+      "confirm": "Confirmer l'échange",
+      "cancel": "Annuler l'échange"
     }
   },
   "tile": {
