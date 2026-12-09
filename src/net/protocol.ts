@@ -56,7 +56,7 @@ const MAX_COORD = CONFIG_LIMITS.mapSize.max - 1;
 const MAX_TILE_INDEX = 15;
 const MAX_TILES_PER_ACTION = CONFIG_LIMITS.handSize.max;
 
-const tileSchema = z.strictObject({
+export const tileSchema = z.strictObject({
   color: z.number().int().min(0).max(MAX_TILE_INDEX),
   shape: z.number().int().min(0).max(MAX_TILE_INDEX),
 });
@@ -79,12 +79,12 @@ const actionSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-const nameSchema = z.string().trim().min(1).max(MAX_NAME_LENGTH);
-const tokenSchema = z.string().min(8).max(64);
-const playerIdSchema = z.string().min(1).max(32);
+export const nameSchema = z.string().trim().min(1).max(MAX_NAME_LENGTH);
+export const tokenSchema = z.string().min(8).max(64);
+export const playerIdSchema = z.string().min(1).max(32);
 const versionSchema = z.literal(PROTOCOL_VERSION);
 
-const settingsSchema = z.strictObject({
+export const settingsSchema = z.strictObject({
   copies: z.number().int(),
   handSize: z.number().int(),
   mapSize: z.number().int(),
@@ -102,7 +102,7 @@ const rosterSchema = z
   )
   .max(CONFIG_LIMITS.players.max);
 
-const configSchema = z.strictObject({
+export const configSchema = z.strictObject({
   colors: z.number().int(),
   shapes: z.number().int(),
   copies: z.number().int(),

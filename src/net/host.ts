@@ -5,6 +5,7 @@ import { checkSettings, DEFAULT_SETTINGS, type HostSettings } from '../engine/se
 import type { Action, GameState, PlayerId } from '../engine/types';
 import { viewFor } from '../engine/view';
 import type { Channel } from './channel';
+import { SNAPSHOT_VERSION, type HostSnapshot } from './snapshot';
 import {
   PROTOCOL_VERSION,
   parseClientMessage,
@@ -21,6 +22,10 @@ export interface HostOptions {
   readonly newToken: () => string;
   /** Receives the reason when a message is refused or ignored. */
   readonly log?: (message: string) => void;
+  /** A saved game to carry on: every player starts disconnected and comes back with their token. */
+  readonly resume?: HostSnapshot;
+  /** Called with the new snapshot each time a started game changes, to save it. */
+  readonly onPersist?: (snapshot: HostSnapshot) => void;
 }
 
 export type StartResult =
@@ -53,7 +58,15 @@ export class Host {
   private game: GameState | undefined;
   private seatCounter = 0;
 
-  constructor(private readonly options: HostOptions) {}
+  constructor(private readonly options: HostOptions) {
+    const saved = options.resume;
+    if (saved) {
+      this.settings = saved.settings;
+      this.seatCounter = saved.seatCounter;
+      this.game = saved.game;
+      this.seats = saved.seats.map((seat) => ({ ...seat, channel: undefined }));
+    }
+  }
 
   get phase(): 'lobby' | 'playing' {
     return this.game ? 'playing' : 'lobby';
@@ -62,6 +75,18 @@ export class Host {
   /** The authoritative state, for saving. Never send it to a client. */
   get state(): GameState | undefined {
     return this.game;
+  }
+
+  /** What to save to carry on this game later. Only a started game can be saved. */
+  snapshot(): HostSnapshot | undefined {
+    if (!this.game) return undefined;
+    return {
+      v: SNAPSHOT_VERSION,
+      settings: this.settings,
+      seatCounter: this.seatCounter,
+      seats: this.seats.map(({ id, name, token, isHost }) => ({ id, name, token, isHost })),
+      game: this.game,
+    };
   }
 
   get hostSettings(): HostSettings {
@@ -112,6 +137,7 @@ export class Host {
     );
     if (!created.ok) return { ok: false, code: created.error.code };
     this.game = created.value;
+    this.persist();
     this.broadcast();
     return { ok: true };
   }
@@ -203,7 +229,13 @@ export class Host {
       return;
     }
     this.game = applied.value;
+    this.persist();
     this.broadcast();
+  }
+
+  private persist(): void {
+    const snapshot = this.snapshot();
+    if (snapshot) this.options.onPersist?.(snapshot);
   }
 
   private disconnect(connection: Connection): void {
