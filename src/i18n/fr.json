@@ -160,6 +160,8 @@
     "BAD_TOKEN": "Ta place dans cette partie n'a pas été retrouvée.",
     "NOT_IN_GAME": "Tu ne fais pas partie de cette partie.",
     "NOT_HOST": "Seul l'hôte peut faire cela.",
-    "GAME_NOT_STARTED": "La partie n'a pas encore commencé."
+    "GAME_NOT_STARTED": "La partie n'a pas encore commencé.",
+    "NOT_DISCONNECTED": "Le joueur dont c'est le tour est connecté : on ne peut pas passer son tour.",
+    "CANNOT_KICK_HOST": "L'hôte ne peut pas s'exclure lui-même."
   }
 }

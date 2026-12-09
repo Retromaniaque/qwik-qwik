@@ -292,3 +292,137 @@ describe('playing', () => {
     expect(host.roster().map((p) => p.connected)).toEqual([true, true]);
   });
 });
+
+describe('host controls', () => {
+  function startedWith(names: string[]): { host: Host; clients: TestClient[] } {
+    const host = makeHost();
+    const clients = joined(host, names);
+    expect(host.start()).toEqual({ ok: true });
+    return { host, clients };
+  }
+
+  function currentId(host: Host): string {
+    const state = host.state;
+    if (!state) throw new Error('no state');
+    return state.players[state.currentPlayerIndex]?.id ?? '';
+  }
+
+  function clientOf(clients: TestClient[], id: string): TestClient {
+    const found = clients.find((c) => c.identity().playerId === id);
+    if (!found) throw new Error(`no client for ${id}`);
+    return found;
+  }
+
+  describe('skipDisconnectedTurn', () => {
+    it('is refused before the start and while the current player is connected', () => {
+      const lobby = makeHost();
+      joined(lobby, ['Ann', 'Bob']);
+      expect(lobby.skipDisconnectedTurn()).toEqual({ ok: false, code: 'GAME_NOT_STARTED' });
+
+      const { host } = startedWith(['Ann', 'Bob']);
+      expect(host.skipDisconnectedTurn()).toEqual({ ok: false, code: 'NOT_DISCONNECTED' });
+    });
+
+    it('passes the turn of a disconnected player and tells everybody', () => {
+      const { host, clients } = startedWith(['Ann', 'Bob']);
+      const stuck = currentId(host);
+      clientOf(clients, stuck).channel.close();
+      expect(host.skipDisconnectedTurn()).toEqual({ ok: true });
+      expect(currentId(host)).not.toBe(stuck);
+      const other = clients.find((c) => c.identity().playerId !== stuck);
+      const view = other?.last();
+      expect(view?.type === 'view' ? view.view.players[view.view.currentPlayerIndex]?.id : '').toBe(
+        currentId(host),
+      );
+    });
+  });
+
+  describe('endGameNow', () => {
+    it('finishes the game for everybody', () => {
+      const { host, clients } = startedWith(['Ann', 'Bob']);
+      expect(host.endGameNow()).toEqual({ ok: true });
+      expect(host.state?.phase).toBe('finished');
+      for (const client of clients) {
+        const view = client.last();
+        expect(view?.type === 'view' ? view.view.phase : '').toBe('finished');
+      }
+      expect(host.endGameNow()).toEqual({ ok: false, code: 'GAME_OVER' });
+    });
+
+    it('is refused in the lobby', () => {
+      const host = makeHost();
+      joined(host, ['Ann', 'Bob']);
+      expect(host.endGameNow()).toEqual({ ok: false, code: 'GAME_NOT_STARTED' });
+    });
+  });
+
+  describe('kick', () => {
+    it('removes a player from the lobby and tells them', () => {
+      const host = makeHost();
+      const [ann, bob, cleo] = joined(host, ['Ann', 'Bob', 'Cleo']) as [
+        TestClient,
+        TestClient,
+        TestClient,
+      ];
+      expect(host.kick(bob.identity().playerId)).toEqual({ ok: true });
+      expect(host.roster().map((p) => p.name)).toEqual(['Ann', 'Cleo']);
+      expect(bob.last()).toEqual({ v: V, type: 'kicked' });
+      expect(ann.last()).toMatchObject({ type: 'lobby' });
+      expect(cleo.last()).toMatchObject({ type: 'lobby' });
+    });
+
+    it('removes a player from a running game and returns their tiles to the bag', () => {
+      const { host, clients } = startedWith(['Ann', 'Bob', 'Cleo']);
+      const before = host.state;
+      const leaving = clients[2] as TestClient;
+      expect(host.kick(leaving.identity().playerId)).toEqual({ ok: true });
+      const after = host.state;
+      expect(after?.players).toHaveLength(2);
+      expect(after?.bag).toHaveLength((before?.bag.length ?? 0) + 6);
+      expect(leaving.last()).toEqual({ v: V, type: 'kicked' });
+      const stay = clients[0]?.last();
+      expect(stay?.type === 'view' ? stay.view.players.length : 0).toBe(2);
+      expect(stay?.type === 'view' ? stay.roster.map((p) => p.name) : []).toEqual(['Ann', 'Bob']);
+    });
+
+    it('keeps the kicked player out, even with their token', () => {
+      const { host, clients } = startedWith(['Ann', 'Bob', 'Cleo']);
+      const leaving = clients[2] as TestClient;
+      const { token } = leaving.identity();
+      host.kick(leaving.identity().playerId);
+      const back = connect(host);
+      back.join('Cleo', token);
+      expect(rejectedCodes(back)).toEqual(['BAD_TOKEN']);
+    });
+
+    it('refuses to exclude the host or an unknown player', () => {
+      const { host, clients } = startedWith(['Ann', 'Bob']);
+      expect(host.kick((clients[0] as TestClient).identity().playerId)).toEqual({
+        ok: false,
+        code: 'CANNOT_KICK_HOST',
+      });
+      expect(host.kick('p99')).toEqual({ ok: false, code: 'UNKNOWN_PLAYER' });
+    });
+
+    it('ends the game when only one player is left', () => {
+      const { host, clients } = startedWith(['Ann', 'Bob']);
+      host.kick((clients[1] as TestClient).identity().playerId);
+      expect(host.state?.phase).toBe('finished');
+      expect(host.state?.players).toHaveLength(1);
+    });
+
+    it('saves the game after a control', () => {
+      const saved: unknown[] = [];
+      const host = new Host({
+        newSeed: () => 1,
+        newToken: () => `token-${saved.length}-xxxxxxxx`,
+        onPersist: (snapshot) => saved.push(snapshot),
+      });
+      joined(host, ['Ann', 'Bob', 'Cleo']);
+      host.start();
+      const count = saved.length;
+      host.kick('p3');
+      expect(saved).toHaveLength(count + 1);
+    });
+  });
+});

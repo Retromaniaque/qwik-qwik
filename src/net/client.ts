@@ -133,6 +133,7 @@ export class Client {
         return;
       case 'kicked':
         this.update({ status: 'kicked' });
+        this.channel.close();
         return;
     }
   }

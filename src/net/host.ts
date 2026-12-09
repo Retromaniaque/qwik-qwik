@@ -1,6 +1,7 @@
 import { CONFIG_LIMITS } from '../engine/config';
+import { endGame, removePlayer, skipTurn } from '../engine/admin';
 import { applyAction, createGame } from '../engine/game';
-import type { ErrorCode } from '../engine/result';
+import type { ErrorCode, GameError, Result } from '../engine/result';
 import { checkSettings, DEFAULT_SETTINGS, type HostSettings } from '../engine/settings';
 import type { Action, GameState, PlayerId } from '../engine/types';
 import { viewFor } from '../engine/view';
@@ -28,8 +29,13 @@ export interface HostOptions {
   readonly onPersist?: (snapshot: HostSnapshot) => void;
 }
 
+const KICK_CLOSE_DELAY_MS = 1000;
+
 export type StartResult =
   { readonly ok: true } | { readonly ok: false; readonly code: RejectCode | ErrorCode };
+
+/** Result of a control reserved for the host. */
+export type ControlResult = StartResult;
 
 interface Seat {
   readonly id: PlayerId;
@@ -137,6 +143,62 @@ export class Host {
     );
     if (!created.ok) return { ok: false, code: created.error.code };
     this.game = created.value;
+    this.persist();
+    this.broadcast();
+    return { ok: true };
+  }
+
+  /**
+   * Host control: passes the turn of a player who is disconnected, so the game is not stuck
+   * waiting for them. Refused while that player is connected.
+   */
+  skipDisconnectedTurn(): ControlResult {
+    const game = this.game;
+    if (!game) return { ok: false, code: 'GAME_NOT_STARTED' };
+    const current = game.players[game.currentPlayerIndex];
+    const seat = this.seats.find((s) => s.id === current?.id);
+    if (seat?.channel) return { ok: false, code: 'NOT_DISCONNECTED' };
+    return this.change(skipTurn(game));
+  }
+
+  /** Host control: ends the game now. The scores stay as they are, without the last-tile bonus. */
+  endGameNow(): ControlResult {
+    if (!this.game) return { ok: false, code: 'GAME_NOT_STARTED' };
+    return this.change(endGame(this.game));
+  }
+
+  /**
+   * Host control: sends a player away. In a running game their tiles go back into the bag
+   * and they leave the order of play. The host cannot exclude themselves.
+   */
+  kick(playerId: PlayerId): ControlResult {
+    const seat = this.seats.find((s) => s.id === playerId);
+    if (!seat) return { ok: false, code: 'UNKNOWN_PLAYER' };
+    if (seat.isHost) return { ok: false, code: 'CANNOT_KICK_HOST' };
+    if (this.game) {
+      const removed = removePlayer(this.game, playerId);
+      if (!removed.ok) return { ok: false, code: removed.error.code };
+      this.game = removed.value;
+    }
+    this.seats = this.seats.filter((s) => s !== seat);
+    for (const connection of this.connections) {
+      if (connection.seat !== seat) continue;
+      connection.seat = undefined;
+      connection.channel.send({ v: PROTOCOL_VERSION, type: 'kicked' } satisfies HostMessage);
+      // The player closes the link when they read the message. In case they do not, close it
+      // after a delay: closing at once could cut the message short on a real connection.
+      const channel = connection.channel;
+      setTimeout(() => channel.close(), KICK_CLOSE_DELAY_MS);
+      this.connections.delete(connection);
+    }
+    this.persist();
+    this.broadcast();
+    return { ok: true };
+  }
+
+  private change(next: Result<GameState, GameError>): ControlResult {
+    if (!next.ok) return { ok: false, code: next.error.code };
+    this.game = next.value;
     this.persist();
     this.broadcast();
     return { ok: true };
