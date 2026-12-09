@@ -10,8 +10,8 @@ Dernière mise à jour : une partie complète est jouable sur un seul écran, de
 classement. L'écran de démarrage propose aussi les réglages de la partie
 (exemplaires, taille de la main, taille de la carte). On peut aussi jouer en
 ligne : créer une partie, inviter des amis avec un code ou un lien, et jouer
-chacun sur son écran (voir la partie 2 bis). Il reste la reprise après
-rechargement et les contrôles de l'hôte (exclure, passer un tour, terminer).
+chacun sur son écran (voir la partie 2 bis), avec reprise après rechargement et
+contrôles de l'hôte (exclure, passer un tour, terminer).
 
 
 1. LANCER LE JEU
@@ -136,8 +136,11 @@ Règles à connaître pour tes essais :
 
 Il faut une connexion internet : les joueurs se trouvent grâce au service de
 rencontre public de PeerJS, puis communiquent directement entre eux.
-Pour essayer seul, ouvre deux onglets (ou deux navigateurs) sur
-http://localhost:5173/ (ton ordinateur joue les deux joueurs).
+Pour essayer seul, ouvre deux onglets sur http://localhost:5173/ (ton
+ordinateur joue les deux joueurs). Pour 3 joueurs ou plus, utilise des
+navigateurs différents (par exemple Edge, Chrome et Firefox, ou une fenêtre de
+navigation privée) : deux onglets du même navigateur partagent leur mémoire
+locale, et le deuxième invité reprendrait la place du premier.
 Le lien d'invitation affiche l'adresse du jeu : un ami sur un autre ordinateur
 ne pourra l'utiliser qu'une fois le jeu publié (étape 6), car "localhost"
 désigne toujours l'ordinateur de celui qui l'ouvre.
@@ -173,8 +176,38 @@ JOUER :
 - "Quitter la partie" te déconnecte. Si c'est l'hôte qui quitte, la partie
   s'arrête pour tous (une confirmation est demandée).
 - Si un joueur quitte (ou perd sa connexion) en cours de partie, il reste sur
-  la liste des scores et sa place est gardée pour son retour (la reconnexion
-  automatique n'est pas encore branchée dans l'interface).
+  la liste des scores et sa place est gardée pour son retour.
+
+RECONNEXION ET REPRISE :
+- Invité : si tu fermes l'onglet ou perds la connexion, rouvre le jeu : un bouton
+  "Reprendre la partie XXXX" apparaît sur l'accueil (il te redonne ta place avec
+  ton jeton). Si la page reste ouverte et que la connexion tombe, elle essaie
+  seule de se reconnecter toutes les 3 secondes (message "Reconnexion en
+  cours…"), puis propose "Se reconnecter".
+  "Oublier cette partie" efface la sauvegarde. Quitter la partie en cours avec
+  "Quitter la partie" garde aussi ta place ; la quitter une fois terminée, non.
+- Hôte : recharge la page pendant une partie commencée, puis clique sur
+  "Reprendre la partie XXXX". L'hôte reprend le même code, les mêmes mains et le
+  même plateau. Les invités se reconnectent seuls dans les secondes qui suivent.
+  Si le code est encore réservé par l'ancienne page, la reprise attend jusqu'à
+  une quarantaine de secondes : patiente. "Quitter la partie" par l'hôte
+  arrête définitivement la partie.
+- Une partie encore dans la salle d'attente n'est pas sauvegardée.
+- Pour tester la reprise avec deux onglets : un onglet hôte et un onglet invité
+  (un seul invité).
+
+CONTRÔLES DE L'HÔTE :
+- Salle d'attente : un bouton "Exclure X" à côté de chaque joueur (sauf toi).
+  Le joueur exclu voit "L'hôte t'a retiré de la partie."
+- Pendant la partie, un bloc "Contrôles de l'hôte" (replié, à déplier) sous le
+  plateau, visible seulement pour l'hôte :
+  * "Exclure X" : le joueur sort de la partie, ses tuiles retournent dans la
+    pioche. S'il ne reste qu'un joueur, la partie s'arrête.
+  * "Passer le tour de X" : actif seulement si le joueur dont c'est le tour est
+    déconnecté (par exemple après avoir fermé son onglet).
+  * "Terminer la partie" : arrête la partie, le gagnant est celui qui a le plus
+    de points à ce moment, sans bonus de dernière tuile.
+  Les exclusions et la fin de partie demandent une confirmation.
 
 3. DÉPLACER ET ZOOMER LE PLATEAU
 --------------------------------
@@ -221,10 +254,8 @@ Après avoir changé la fin de l'adresse (#gallery, #almost...), recharge la pag
 5. CE QUI N'EST PAS ENCORE DISPONIBLE
 -------------------------------------
 
-- La reconnexion après un rechargement de la page, et la reprise d'une partie
-  par l'hôte.
-- Les contrôles de l'hôte : exclure un joueur, passer le tour d'un joueur
-  déconnecté, terminer la partie.
+- Le test avec de vrais joueurs sur des ordinateurs différents (il demande que le
+  jeu soit publié, étape 6).
 - Poser une tuile au clavier (on peut choisir une tuile dans la main au
   clavier, mais pas viser une case du plateau).
 - Les animations, les sons et un affichage adapté au téléphone.

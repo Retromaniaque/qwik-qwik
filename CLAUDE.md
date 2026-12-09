@@ -53,6 +53,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - Les actions passent par une fonction pure du type `applyAction(state, action) -> Result<state, GameError>`. Une action invalide renvoie une erreur typée avec un code, elle ne lève pas d'exception.
 - Le hasard est injecté : un générateur pseudo-aléatoire initialisé par une graine (pas de `Math.random()` dans le moteur). Une partie se rejoue donc à l'identique à partir de sa configuration, de sa graine et de la liste des actions, ce qui sert aux tests, au débogage et à la reprise.
 - Le plateau est **creux** : un objet indexé par clé `"x,y"` vers tuile (et non une `Map`, pour que l'état reste sérialisable en JSON), jamais un tableau de 128 × 128 cases.
+- Opérations réservées à l'hôte d'une partie en ligne, dans `admin.ts` (ce ne sont pas des actions de joueur, un client ne peut pas les demander) : `skipTurn` (le tour passe au suivant, sans point), `endGame` (la partie s'arrête avec les scores du moment, **sans** bonus de dernière tuile : personne n'a posé sa dernière tuile), `removePlayer` (ses tuiles retournent dans la pioche, mélangée avec la graine ; le joueur sort de l'ordre des tours ; s'il reste moins de 2 joueurs, la partie s'arrête).
 - Le moteur fournit aussi : la liste des cases où une tuile peut être posée, le calcul du score d'un coup, la détection de fin de partie, et `viewFor(state, playerId)` qui produit la vue d'un joueur (sa main, mais seulement le nombre de tuiles des autres et de la pioche).
 - Les constantes du jeu (nombre de couleurs, de formes, bonus Qwirkle) sont des paramètres du moteur et non des nombres écrits en dur dans les règles, pour qu'on puisse les changer plus tard.
 
@@ -62,8 +63,10 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - Les mains des autres joueurs ne quittent jamais l'hôte.
 - Tous les messages sont des unions discriminées typées, portent un numéro de version de protocole, et sont validés avec Zod à la réception, côté hôte comme côté client. Un message invalide est ignoré et journalisé, jamais appliqué.
 - Identifiant de partie : un code court, avec un préfixe de projet (`qwikqwik-XXXX`) pour éviter les collisions sur le service public. Lien d'invitation : `<adresse du jeu>/#XXXX`.
-- Reconnexion : chaque joueur reçoit un jeton secret stocké dans son navigateur, qui lui réserve sa place. L'hôte sauvegarde l'état de la partie dans `localStorage` après chaque coup et peut la reprendre après un rechargement.
-- Contrôles réservés à l'hôte : exclure un joueur, passer le tour d'un joueur déconnecté, terminer la partie.
+- L'hôte joue lui-même : son joueur est un client ordinaire, relié à l'hôte par un canal en mémoire (`addLocalConnection`). Les identifiants de joueur (`p1`, `p2`…) sont attribués par l'hôte et distincts des noms affichés.
+- Salle d'attente : les joueurs arrivent dans l'ordre (c'est l'ordre des tours), 8 au maximum, noms uniques (sans tenir compte de la casse). Un joueur qui part avant le début perd sa place. Personne ne peut rejoindre une partie commencée, sauf un joueur qui reprend sa place avec son jeton.
+- Reconnexion : chaque joueur reçoit un jeton secret stocké dans son navigateur (`localStorage`, clé `qwikqwik.seat`), qui lui réserve sa place. Un joueur dont la connexion tombe retente seul pendant environ une minute. L'hôte sauvegarde la partie commencée (état complet, places, jetons, réglages) dans `localStorage` (clé `qwikqwik.host`) après chaque coup. Après un rechargement, il reprend la partie avec le même code (`Host` construit avec `resume`). Les sauvegardes sont validées avec Zod ; une sauvegarde abîmée est supprimée. Une partie encore dans la salle d'attente n'est pas sauvegardée. Limite connue : deux onglets du même navigateur partagent le stockage, donc un seul onglet par rôle (hôte / invité) pour tester la reprise.
+- Contrôles réservés à l'hôte (méthodes de l'hôte, pas des messages) : exclure un joueur (depuis la salle d'attente ou en cours de partie ; l'hôte ne peut pas s'exclure), passer le tour d'un joueur **déconnecté** (refusé tant que le joueur dont c'est le tour est connecté), terminer la partie. Un joueur exclu ne peut pas revenir avec son jeton.
 - Un serveur de relais TURN peut être ajouté plus tard par configuration, sans changer le code.
 
 ### Interface (`ui`)
@@ -115,7 +118,7 @@ Une ligne est une suite contiguë d'au moins deux tuiles sur une rangée ou une 
 
 ### Fin de partie
 
-La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernière tuile : il gagne 6 points de bonus. Le gagnant est celui qui a le plus de points ; en cas d'égalité, les joueurs sont ex æquo.
+La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernière tuile : il gagne 6 points de bonus. Le gagnant est celui qui a le plus de points ; en cas d'égalité, les joueurs sont ex æquo. Si l'hôte termine la partie à la main (mode en ligne), le classement se fait sur les scores du moment, sans bonus.
 
 ## Internationalisation
 
@@ -142,7 +145,7 @@ La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernièr
 1. Moteur et tests. **Fait.**
 2. Interface sur un seul écran (les joueurs se passent l'ordinateur, avec un écran qui cache la main entre les tours). **Presque fait** : jouable de bout en bout ; l'accessibilité au clavier (viser une case du plateau, libellés pour lecteurs d'écran, `prefers-reduced-motion`) est reportée à plus tard.
 3. Salle d'attente et réglages de l'hôte. **Fait** pour les réglages (écran de démarrage, avertissement de carte petite sous 4 cases par tuile) ; la liste des joueurs connectés viendra avec le réseau.
-4. Réseau : création de partie, lien d'invitation, synchronisation, reconnexion, reprise.
+4. Réseau : création de partie, lien d'invitation, synchronisation, reconnexion, reprise. **Fait** (reste à vérifier avec de vrais joueurs sur des ordinateurs différents, ce qui demande la publication).
 5. Finitions : animations, sons, accessibilité, mobile.
 6. Publication.
 
