@@ -5,6 +5,7 @@
   "setup": {
     "title": "Nouvelle partie",
     "start": "Commencer",
+    "back": "Retour",
     "defaultName": "Joueur {n}",
     "playerCount": "Nombre de joueurs",
     "playerName": "Nom du joueur {n}",
@@ -20,6 +21,45 @@
     "errors": {
       "EMPTY_NAME": "Chaque joueur doit avoir un nom.",
       "DUPLICATE_NAME": "Deux joueurs ne peuvent pas avoir le même nom."
+    }
+  },
+  "home": {
+    "title": "Que veux-tu faire ?",
+    "single": "Jouer sur un seul écran",
+    "online": "Jouer en ligne",
+    "invited": "Tu es invité à la partie {code} : entre ton nom, puis rejoins-la.",
+    "name": "Ton nom",
+    "create": "Créer une partie",
+    "code": "Code de la partie",
+    "join": "Rejoindre",
+    "connecting": "Connexion en cours…",
+    "errors": {
+      "NAME_EMPTY": "Entre ton nom.",
+      "INVALID_CODE": "Le code a 4 caractères (lettres et chiffres).",
+      "GAME_NOT_FOUND": "Aucune partie ne correspond à ce code.",
+      "NETWORK": "Connexion impossible. Vérifie ta connexion internet et réessaie."
+    }
+  },
+  "online": {
+    "connecting": "Connexion à la partie…",
+    "kicked": "L'hôte t'a retiré de la partie.",
+    "closed": "La connexion avec la partie est perdue.",
+    "leave": "Quitter la partie",
+    "backHome": "Retour à l'accueil",
+    "confirmLeaveHost": "Si tu quittes, la partie s'arrête pour tous les joueurs. Quitter ?",
+    "lobby": {
+      "title": "Salle d'attente",
+      "code": "Code de la partie : {code}",
+      "link": "Lien d'invitation",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "players": "Joueurs ({count})",
+      "you": "(toi)",
+      "host": "(hôte)",
+      "disconnected": "(déconnecté)",
+      "start": "Lancer la partie",
+      "waitingHost": "En attente du lancement par l'hôte.",
+      "settings": "Réglages : {copies} exemplaires par combinaison, main de {handSize} tuiles, carte de {mapSize} × {mapSize}."
     }
   },
   "play": {

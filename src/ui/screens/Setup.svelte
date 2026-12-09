@@ -10,6 +10,7 @@
     initialNames = [],
     initialSettings = DEFAULT_SETTINGS,
     error,
+    onback,
   }: {
     onstart: (names: string[], config: GameConfig) => void;
     /** Names from the previous game, to start again with the same players. */
@@ -17,6 +18,7 @@
     /** Host settings from the previous game. */
     initialSettings?: HostSettings;
     error?: string;
+    onback?: () => void;
   } = $props();
 
   const MAX_NAME_LENGTH = 20;
@@ -91,6 +93,9 @@
     />
 
     <button type="submit" disabled={!settingsCheck.ok}>{t('setup.start')}</button>
+    {#if onback}
+      <button type="button" onclick={onback}>{t('setup.back')}</button>
+    {/if}
   </form>
 
   {#if formError ?? error}
