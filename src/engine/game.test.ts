@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from './config';
-import { applyAction, createGame } from './game';
+import { applyAction, checkExchange, createGame } from './game';
 import { longestLine } from './lines';
 import type { GameState, PlacedTile, PlayerState, Tile } from './types';
 
@@ -277,5 +277,23 @@ describe('applyAction: exchange', () => {
     const current = state.players[state.currentPlayerIndex] as PlayerState;
     const action = { type: 'exchange' as const, tiles: [current.hand[0] as Tile] };
     expect(play(state, current.id, action)).toEqual(play(state, current.id, action));
+  });
+});
+
+describe('checkExchange', () => {
+  const hand = [
+    { color: 0, shape: 0 },
+    { color: 1, shape: 1 },
+  ];
+
+  it('refuses an empty exchange, a tile not in the hand and a bag that is too small', () => {
+    const code = (bagCount: number, tiles: typeof hand) => {
+      const result = checkExchange(hand, bagCount, tiles);
+      return result.ok ? 'ok' : result.error.code;
+    };
+    expect(code(5, [])).toBe('EMPTY_ACTION');
+    expect(code(5, [{ color: 2, shape: 2 }])).toBe('TILE_NOT_IN_HAND');
+    expect(code(1, hand)).toBe('NOT_ENOUGH_IN_BAG');
+    expect(code(2, hand)).toBe('ok');
   });
 });

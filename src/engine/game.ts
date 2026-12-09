@@ -99,14 +99,28 @@ function applyPlace(
   });
 }
 
+/**
+ * Whether a player holding `hand` may exchange `tiles` when the bag holds `bagCount` tiles.
+ * Needs no full game state, so a client holding only its view can run the same check.
+ */
+export function checkExchange(
+  hand: readonly Tile[],
+  bagCount: number,
+  tiles: readonly Tile[],
+): Result<true, GameError> {
+  if (tiles.length === 0) return err('EMPTY_ACTION');
+  if (!handHolds(hand, tiles)) return err('TILE_NOT_IN_HAND');
+  if (bagCount < tiles.length) return err('NOT_ENOUGH_IN_BAG');
+  return ok(true);
+}
+
 function applyExchange(
   state: GameState,
   current: PlayerState,
   action: Extract<Action, { type: 'exchange' }>,
 ): Result<GameState, GameError> {
-  if (action.tiles.length === 0) return err('EMPTY_ACTION');
-  if (!handHolds(current.hand, action.tiles)) return err('TILE_NOT_IN_HAND');
-  if (state.bag.length < action.tiles.length) return err('NOT_ENOUGH_IN_BAG');
+  const checked = checkExchange(current.hand, state.bag.length, action.tiles);
+  if (!checked.ok) return checked;
 
   // Draw first, then put the old tiles back, so a player can never draw their own tiles again.
   const draw = drawTiles(state.bag, action.tiles.length);
