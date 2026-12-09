@@ -144,6 +144,10 @@
     </div>
   {/if}
 
+  {#if game.notice}
+    <p class="error" role="alert">{errorMessage(game.notice)}</p>
+  {/if}
+
   <h3>{t('play.scores')}</h3>
   <Standings players={game.view.players} nameOf={(id) => game.nameOf(id)} />
 </section>
@@ -173,6 +177,10 @@
 
   .preview {
     min-height: 1.5em;
+  }
+
+  .error {
+    color: #b91c1c;
   }
 
   .preview.invalid {

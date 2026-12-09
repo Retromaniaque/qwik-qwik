@@ -3,6 +3,7 @@ import { isFirstMove } from '../../engine/placement';
 import type { ErrorCode } from '../../engine/result';
 import type { Action, Coord, PlayerId, Tile } from '../../engine/types';
 import type { GameView } from '../../engine/view';
+import type { RejectCode } from '../../net/protocol';
 import { evaluateExchange, toggleIndex, type ExchangeEvaluation } from '../model/exchange';
 import {
   candidateCells,
@@ -49,6 +50,11 @@ export abstract class TurnStore {
   /** Whether the player in front of the screen may play now. */
   get canAct(): boolean {
     return true;
+  }
+
+  /** Why the last action was refused, if it was. */
+  get notice(): RejectCode | undefined {
+    return this.lastError;
   }
 
   mode: TurnMode = $state('place');

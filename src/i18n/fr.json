@@ -108,6 +108,14 @@
     "CELL_OCCUPIED": "Cette case est déjà occupée.",
     "OUT_OF_BOUNDS": "Cette case est en dehors de la carte.",
     "INVALID_LINE": "Une des lignes formées n'est pas valide.",
-    "NOT_ENOUGH_IN_BAG": "La pioche ne contient pas assez de tuiles pour cet échange."
+    "NOT_ENOUGH_IN_BAG": "La pioche ne contient pas assez de tuiles pour cet échange.",
+    "NAME_TAKEN": "Ce nom est déjà pris dans cette partie.",
+    "NAME_INVALID": "Ce nom n'est pas valide.",
+    "GAME_FULL": "La partie est pleine.",
+    "GAME_ALREADY_STARTED": "La partie a déjà commencé.",
+    "BAD_TOKEN": "Ta place dans cette partie n'a pas été retrouvée.",
+    "NOT_IN_GAME": "Tu ne fais pas partie de cette partie.",
+    "NOT_HOST": "Seul l'hôte peut faire cela.",
+    "GAME_NOT_STARTED": "La partie n'a pas encore commencé."
   }
 }
