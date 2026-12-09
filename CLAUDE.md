@@ -139,8 +139,8 @@ La partie s'arrête quand la pioche est vide et qu'un joueur a posé sa dernièr
 
 ## Feuille de route
 
-1. Moteur et tests.
-2. Interface sur un seul écran (les joueurs se passent l'ordinateur, avec un écran qui cache la main entre les tours).
+1. Moteur et tests. **Fait.**
+2. Interface sur un seul écran (les joueurs se passent l'ordinateur, avec un écran qui cache la main entre les tours). **Presque fait** : jouable de bout en bout ; reste l'accessibilité au clavier (viser une case du plateau, libellés pour lecteurs d'écran, `prefers-reduced-motion`).
 3. Salle d'attente et réglages de l'hôte.
 4. Réseau : création de partie, lien d'invitation, synchronisation, reconnexion, reprise.
 5. Finitions : animations, sons, accessibilité, mobile.
