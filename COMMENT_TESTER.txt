@@ -1,0 +1,141 @@
+COMMENT TESTER QWIK QWIK
+========================
+
+Ce fichier explique comment lancer et essayer le jeu sur ton ordinateur.
+Il est mis à jour à chaque fois que la procédure de test change.
+
+Dernière mise à jour : le plateau, la pose de tuiles par clic-clic, l'aperçu du
+coup et la validation sont jouables. L'échange, le choix des joueurs et l'écran
+qui cache la main ne sont pas encore là.
+
+
+1. LANCER LE JEU
+----------------
+
+a) Ouvre un terminal PowerShell NEUF (pas celui de Claude Code).
+   Il doit avoir été ouvert après l'installation de Node.js, sinon la commande
+   "npm" n'est pas reconnue.
+
+b) Va dans le dossier du projet :
+
+     cd C:\chemin\vers\qwik-qwik
+
+c) Lance le serveur de développement :
+
+     npm.cmd run dev
+
+   (On écrit "npm.cmd" et non "npm" parce que Windows bloque par défaut les
+   scripts PowerShell. Avec "npm run dev", tu aurais le message "l'exécution
+   de scripts est désactivée sur ce système".)
+
+d) Le terminal affiche une ligne "Local: http://localhost:5173/".
+   Ouvre cette adresse dans ton navigateur.
+
+e) Pour arrêter le serveur : Ctrl+C dans le terminal.
+
+Windows peut demander d'autoriser Node.js sur le réseau. Tu peux refuser : le
+jeu fonctionne en local sans cette autorisation.
+
+Si le port 5173 est déjà pris, Vite choisit un autre numéro et l'affiche : utilise
+celui qui est indiqué dans le terminal.
+
+
+2. JOUER UNE PARTIE (deux joueurs sur le même écran)
+----------------------------------------------------
+
+1. Clique sur "Commencer". Une partie à deux joueurs démarre (Joueur 1 et
+   Joueur 2). Le titre indique à qui c'est le tour.
+
+2. Clique sur une tuile de ta main : elle est entourée en bleu.
+
+3. Clique sur une case du plateau pour la poser.
+   - Au tout premier coup, tu peux poser n'importe où. La case du milieu est
+     simplement suggérée (en vert).
+   - Ensuite, les cases vertes indiquent où la tuile choisie peut aller.
+     Tu peux aussi cliquer ailleurs : l'aperçu te dira si c'est valide.
+
+4. Pose d'autres tuiles de ta main sur la même ligne ou la même colonne.
+   Les tuiles posées pendant ton tour ont un contour bleu pointillé.
+
+5. Lis l'aperçu sous ta main :
+   - "Coup valide. Points : N" : tu peux valider.
+   - Un message d'erreur en rouge : le coup n'est pas valide en l'état.
+
+6. Pour reprendre une tuile posée : clique dessus.
+   "Annuler le coup" reprend toutes les tuiles posées pendant ce tour.
+
+7. "Valider le coup" applique le coup, ajoute les points, complète ta main et
+   passe au joueur suivant. Les scores sont en bas de page.
+
+Règles à connaître pour tes essais :
+- Une ligne valide a des tuiles de même couleur et de formes toutes
+  différentes, ou de même forme et de couleurs toutes différentes.
+- Une ligne fait 6 tuiles au maximum. La compléter rapporte 6 points de bonus.
+- Toutes les tuiles posées pendant un tour doivent être sur une même ligne ou
+  une même colonne, et toucher les tuiles déjà posées (sauf au premier coup).
+
+
+3. DÉPLACER ET ZOOMER LE PLATEAU
+--------------------------------
+
+- Souris : glisser pour déplacer, molette pour zoomer.
+- Écran tactile : glisser pour déplacer, pincer pour zoomer.
+- Boutons en haut à droite du plateau : "+" (zoom avant), "-" (zoom arrière),
+  "⌖" (recentrer).
+- Clavier (le plateau doit avoir le focus, par exemple après un clic dessus ou
+  avec la touche Tab) : flèches pour se déplacer, "+" et "-" pour zoomer,
+  "Début" pour recentrer.
+
+Un simple clic pose une tuile (si une tuile est sélectionnée) ; un glisser de
+plus de quelques pixels déplace le plateau et ne pose rien.
+
+
+4. PAGES DE DÉVELOPPEMENT (visibles seulement avec "npm.cmd run dev")
+---------------------------------------------------------------------
+
+- http://localhost:5173/#gallery
+  Les 36 tuiles, puis la même grille vue avec trois types de daltonisme
+  (protanopie, deutéranopie, tritanopie). Sert à vérifier que les formes et les
+  couleurs restent distinguables.
+
+- http://localhost:5173/#board
+  Un plateau rempli par une partie jouée au hasard, pour essayer le
+  déplacement et le zoom sur un plateau bien garni.
+
+(Si Vite a choisi un autre port, remplace 5173 par ce numéro.)
+
+
+5. CE QUI N'EST PAS ENCORE DISPONIBLE
+-------------------------------------
+
+- L'échange de tuiles avec la pioche (seule la pose est possible).
+- Le choix du nombre de joueurs et des noms (toujours deux joueurs).
+- L'écran "Passe l'ordinateur à ..." : pour l'instant la main du joueur suivant
+  s'affiche tout de suite, sans cacher celle du joueur précédent.
+- Poser une tuile au clavier (on peut choisir une tuile dans la main au
+  clavier, mais pas viser une case du plateau).
+- Un vrai écran de fin de partie (il n'y a qu'un bandeau avec le gagnant).
+- Le réseau : jouer à plusieurs depuis des ordinateurs différents.
+
+Le glisser-déposer des tuiles ne sera pas développé : la pose se fait
+uniquement par clic-clic.
+
+
+6. VÉRIFICATIONS AUTOMATIQUES (pour les développeurs)
+-----------------------------------------------------
+
+Dans le dossier du projet :
+
+  npm.cmd run typecheck     vérification des types
+  npm.cmd run lint          règles de style et de qualité
+  npm.cmd run test          tests automatiques (moteur de jeu, plateau, etc.)
+  npm.cmd run build         construit la version statique dans le dossier dist/
+
+Ces commandes doivent toutes réussir avant de considérer une étape terminée.
+
+
+7. SI QUELQUE CHOSE NE VA PAS
+-----------------------------
+
+Note ce que tu as cliqué et ce que tu as vu à l'écran (une capture d'écran aide
+beaucoup), puis dis-le à Claude Code.

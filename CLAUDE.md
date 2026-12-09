@@ -32,6 +32,8 @@ Jeu de tuiles multijoueur en ligne (2 à 8 joueurs), inspiré de Qwirkle, pour j
 
 Avant de considérer une tâche terminée : `typecheck`, `lint` et `test` passent.
 
+Sous Windows PowerShell, `npm` peut être bloqué par la politique d'exécution des scripts : utiliser `npm.cmd`. La procédure pour essayer le jeu est dans `COMMENT_TESTER.txt` : la mettre à jour dans le même commit dès que la façon de tester change (nouvel écran, nouvelle fonctionnalité jouable, nouvelle commande).
+
 ## Architecture
 
 ```
