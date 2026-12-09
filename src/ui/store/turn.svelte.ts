@@ -6,7 +6,6 @@ import type { GameView } from '../../engine/view';
 import type { RejectCode } from '../../net/protocol';
 import { evaluateExchange, toggleIndex, type ExchangeEvaluation } from '../model/exchange';
 import {
-  candidateCells,
   evaluatePending,
   firstMoveHint,
   remainingHand,
@@ -103,7 +102,10 @@ export abstract class TurnStore {
       this.pending.length === 0 &&
       this.view.bagCount > 0,
   );
-  /** Cells to highlight for the selected tile. */
+  /**
+   * Cells to highlight for the selected tile: only the middle of the map, as a suggestion for
+   * the very first move. The cells where a tile can go are never shown: finding them is the game.
+   */
   hints: Coord[] = $derived(this.computeHints());
 
   /** Display name of a player. Subclasses that know real names override it. */
@@ -113,10 +115,9 @@ export abstract class TurnStore {
 
   private computeHints(): Coord[] {
     const tile = this.selectedTile;
-    const { board, config, hand, phase } = this.view;
+    const { board, config, phase } = this.view;
     if (this.mode !== 'place' || !tile || phase === 'finished') return [];
-    if (this.pending.length === 0 && isFirstMove(board)) return [firstMoveHint(config)];
-    return candidateCells(board, config, hand, this.pending, tile);
+    return this.pending.length === 0 && isFirstMove(board) ? [firstMoveHint(config)] : [];
   }
 
   /**

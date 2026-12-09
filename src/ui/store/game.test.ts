@@ -47,6 +47,17 @@ describe('GameStore', () => {
     expect(store.evaluation).toMatchObject({ status: 'valid', points: 1 });
   });
 
+  it('never shows where a tile can go once the first tile is down', () => {
+    const store = storeWithHand([t(0, 0), t(0, 1), t(0, 2)]);
+    store.selectTile(0);
+    store.clickCell({ x: 5, y: 7 });
+    store.commit();
+    // Whoever plays next, with whatever tile selected: no highlighted cell.
+    store.revealHand();
+    store.selectTile(0);
+    expect(store.hints).toEqual([]);
+  });
+
   it('ignores a cell click when no tile is selected, or outside the map', () => {
     const store = storeWithHand([t(0, 0)]);
     store.clickCell({ x: 5, y: 5 });

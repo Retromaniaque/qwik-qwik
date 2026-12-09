@@ -85,8 +85,9 @@ JOUER SON TOUR :
 2. Clique sur une case du plateau pour la poser.
    - Au tout premier coup, tu peux poser n'importe où. La case du milieu est
      simplement suggérée (en vert).
-   - Ensuite, les cases vertes indiquent où la tuile choisie peut aller.
-     Tu peux aussi cliquer ailleurs : l'aperçu te dira si c'est valide.
+   - Ensuite, rien n'indique où la tuile peut aller : à toi de trouver. Tu
+     peux cliquer n'importe quelle case libre : l'aperçu te dira si le coup
+     est valide.
 
 3. Pose d'autres tuiles de ta main sur la même ligne ou la même colonne.
    Les tuiles posées pendant ton tour ont un contour bleu pointillé.

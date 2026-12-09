@@ -3,7 +3,6 @@ import { EMPTY_BOARD, withTiles } from '../../engine/board';
 import { DEFAULT_CONFIG } from '../../engine/config';
 import type { PlacedTile, Tile } from '../../engine/types';
 import {
-  candidateCells,
   evaluatePending,
   firstMoveHint,
   remainingHand,
@@ -14,8 +13,6 @@ import {
 const t = (color: number, shape: number): Tile => ({ color, shape });
 const at = (x: number, y: number, tile: Tile): PlacedTile => ({ coord: { x, y }, tile });
 const cfg = DEFAULT_CONFIG;
-const keys = (cells: { x: number; y: number }[]): string[] =>
-  cells.map((c) => `${c.x},${c.y}`).sort();
 
 // A horizontal red line at y = 10: shapes 0, 1, 2 at x = 10, 11, 12.
 const redLine = withTiles(EMPTY_BOARD, [
@@ -78,30 +75,6 @@ describe('evaluatePending', () => {
       status: 'valid',
       points: 12, // a line of 6 (a Qwirkle): 6 tiles + 6 bonus
     });
-  });
-});
-
-describe('candidateCells', () => {
-  it('is empty on the first move (it can go anywhere)', () => {
-    expect(candidateCells(EMPTY_BOARD, cfg, [t(0, 0)], [], t(0, 0))).toEqual([]);
-  });
-
-  it('lists single-tile placements when nothing is pending', () => {
-    const cells = keys(candidateCells(redLine, cfg, [t(0, 3)], [], t(0, 3)));
-    expect(cells).toContain('13,10');
-    expect(cells).toContain('9,10');
-    expect(cells).not.toContain('11,10');
-  });
-
-  it('only offers cells that keep the move valid once a tile is pending', () => {
-    const hand = [t(0, 3), t(0, 4)];
-    const pending = [at(13, 10, t(0, 3))];
-    const cells = keys(candidateCells(redLine, cfg, hand, pending, t(0, 4)));
-    expect(cells).toContain('14,10'); // continues the line
-    expect(cells).not.toContain('13,10'); // already used by a pending tile
-    expect(cells).toContain('13,11'); // a vertical pair with the pending tile is valid too
-    expect(cells).not.toContain('11,11'); // not aligned with the pending tile
-    expect(cells).not.toContain('20,20');
   });
 });
 

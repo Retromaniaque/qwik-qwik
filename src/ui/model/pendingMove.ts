@@ -1,10 +1,9 @@
-import { getTile, isInBounds, placedTiles, withTiles } from '../../engine/board';
 import type { GameConfig } from '../../engine/config';
 import { removeFromHand } from '../../engine/hand';
-import { checkPlacement, isFirstMove, playableCells } from '../../engine/placement';
+import { checkPlacement } from '../../engine/placement';
 import type { ErrorCode } from '../../engine/result';
 import { scoreMove } from '../../engine/scoring';
-import { coordKey, type Board, type Coord, type PlacedTile, type Tile } from '../../engine/types';
+import type { Board, Coord, PlacedTile, Tile } from '../../engine/types';
 
 /**
  * The move a player is building: tiles taken from the hand and laid on the board, not yet
@@ -55,42 +54,6 @@ export function evaluatePending(
     points: scoreMove(checked.value, pending, config),
     board: checked.value,
   };
-}
-
-function neighbors(coord: Coord): Coord[] {
-  return [
-    { x: coord.x - 1, y: coord.y },
-    { x: coord.x + 1, y: coord.y },
-    { x: coord.x, y: coord.y - 1 },
-    { x: coord.x, y: coord.y + 1 },
-  ];
-}
-
-/**
- * Cells where `tile` can be added to the current move and keep it valid. These are only hints
- * (the first tile of the game can go anywhere, see `firstMoveHint`).
- */
-export function candidateCells(
-  board: Board,
-  config: GameConfig,
-  hand: readonly Tile[],
-  pending: PendingMove,
-  tile: Tile,
-): Coord[] {
-  if (pending.length === 0) return isFirstMove(board) ? [] : playableCells(board, config, tile);
-
-  const found = new Map<string, Coord>();
-  for (const { coord } of placedTiles(withTiles(board, pending))) {
-    for (const cell of neighbors(coord)) {
-      if (isInBounds(config.mapSize, cell) && !getTile(board, cell))
-        found.set(coordKey(cell), cell);
-    }
-  }
-  return [...found.values()].filter(
-    (cell) =>
-      !pending.some((p) => sameCoord(p.coord, cell)) &&
-      checkPlacement(board, config, hand, [...pending, { coord: cell, tile }]).ok,
-  );
 }
 
 /** The middle cell of the map: shown as a suggestion for the first move, never enforced. */
