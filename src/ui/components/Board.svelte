@@ -1,9 +1,10 @@
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity';
-  import { placedTiles } from '../../engine/board';
-  import type { Board } from '../../engine/types';
+  import { isInBounds, placedTiles } from '../../engine/board';
+  import type { Board, Coord, PlacedTile } from '../../engine/types';
   import { t } from '../../i18n';
   import {
+    cellAt,
     initialViewport,
     moveCenter,
     panBy,
@@ -16,10 +17,27 @@
   import { tileLabel } from '../tiles/label';
   import TileGlyph from './TileGlyph.svelte';
 
-  let { board, mapSize }: { board: Board; mapSize: number } = $props();
+  let {
+    board,
+    mapSize,
+    pending = [],
+    hints = [],
+    oncellclick,
+  }: {
+    board: Board;
+    mapSize: number;
+    /** Tiles laid down this turn but not confirmed yet. */
+    pending?: readonly PlacedTile[];
+    /** Cells to highlight (suggestions only). */
+    hints?: readonly Coord[];
+    /** A click (not a drag) on a cell of the map. */
+    oncellclick?: (coord: Coord) => void;
+  } = $props();
 
   const KEY_STEP_CELLS = 3;
   const BUTTON_ZOOM = 1.25;
+  /** A pointer that moves less than this many pixels is clicking, not dragging. */
+  const DRAG_THRESHOLD = 6;
 
   let container: HTMLDivElement | undefined = $state();
   let width = $state(800);
@@ -50,9 +68,24 @@
     return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) };
   }
 
+  // State of the current gesture, to tell a click from a drag or a pinch.
+  let gestureStart: Point | undefined;
+  let dragging = false;
+  let multiTouch = false;
+
   function onpointerdown(event: PointerEvent): void {
+    // Buttons keep their own clicks: capturing the pointer would redirect them to the board.
+    if (event.target instanceof Element && event.target.closest('.controls')) return;
     container?.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, localPoint(event));
+    const point = localPoint(event);
+    if (pointers.size === 0) {
+      gestureStart = point;
+      dragging = false;
+      multiTouch = false;
+    } else {
+      multiTouch = true;
+    }
+    pointers.set(event.pointerId, point);
   }
 
   function onpointermove(event: PointerEvent): void {
@@ -60,7 +93,10 @@
     if (!previous) return;
     const next = localPoint(event);
     if (pointers.size === 1) {
-      view = panBy(view, next.x - previous.x, next.y - previous.y, mapSize);
+      if (!dragging && gestureStart) {
+        dragging = Math.hypot(next.x - gestureStart.x, next.y - gestureStart.y) > DRAG_THRESHOLD;
+      }
+      if (dragging) view = panBy(view, next.x - previous.x, next.y - previous.y, mapSize);
     } else if (pointers.size === 2) {
       const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)?.[1];
       if (other) view = pinch(view, size, [previous, other], [next, other], mapSize);
@@ -68,7 +104,15 @@
     pointers.set(event.pointerId, next);
   }
 
-  function onpointerend(event: PointerEvent): void {
+  function onpointerup(event: PointerEvent): void {
+    const isClick = pointers.size === 1 && !dragging && !multiTouch;
+    pointers.delete(event.pointerId);
+    if (!isClick || !oncellclick) return;
+    const cell = cellAt(view, size, localPoint(event));
+    if (isInBounds(mapSize, cell)) oncellclick(cell);
+  }
+
+  function onpointercancel(event: PointerEvent): void {
     pointers.delete(event.pointerId);
   }
 
@@ -128,13 +172,23 @@
   tabindex="0"
   {onpointerdown}
   {onpointermove}
-  onpointerup={onpointerend}
-  onpointercancel={onpointerend}
+  {onpointerup}
+  {onpointercancel}
   {onkeydown}
 >
   <svg {width} {height} aria-hidden="false">
     <g {transform}>
       <rect class="map" x="0" y="0" width={mapSize} height={mapSize} />
+      {#each hints as cell (`${cell.x},${cell.y}`)}
+        <rect
+          class="hint"
+          x={cell.x + 0.06}
+          y={cell.y + 0.06}
+          width="0.88"
+          height="0.88"
+          rx="0.14"
+        />
+      {/each}
       {#each tiles as { coord, tile } (`${coord.x},${coord.y}`)}
         <g
           transform={`translate(${coord.x} ${coord.y}) scale(0.01)`}
@@ -142,6 +196,16 @@
           aria-label={tileLabel(tile)}
         >
           <TileGlyph {tile} />
+        </g>
+      {/each}
+      {#each pending as { coord, tile } (`${coord.x},${coord.y}`)}
+        <g
+          transform={`translate(${coord.x} ${coord.y}) scale(0.01)`}
+          role="img"
+          aria-label={tileLabel(tile)}
+        >
+          <TileGlyph {tile} />
+          <rect class="pending" x="2" y="2" width="96" height="96" rx="14" />
         </g>
       {/each}
     </g>
@@ -190,6 +254,22 @@
 
   svg {
     display: block;
+  }
+
+  .hint {
+    fill: rgb(22 163 74 / 0.18);
+    stroke: #16a34a;
+    stroke-width: 0.04;
+    stroke-dasharray: 0.12 0.08;
+    pointer-events: none;
+  }
+
+  /* A tile laid down this turn but not confirmed yet: blue dashed outline. */
+  .pending {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 6;
+    stroke-dasharray: 14 8;
   }
 
   .map {

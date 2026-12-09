@@ -4,7 +4,23 @@
   },
   "setup": {
     "title": "Nouvelle partie",
-    "start": "Commencer"
+    "start": "Commencer",
+    "defaultName": "Joueur {n}"
+  },
+  "play": {
+    "turnOf": "Tour de {name}",
+    "bag": "Pioche : {count}",
+    "hand": "Main de {name}",
+    "validate": "Valider le coup",
+    "undoAll": "Annuler le coup",
+    "scores": "Scores",
+    "scoreLine": "{name} : {score}",
+    "finished": "Partie terminée",
+    "winners": "Gagnant(s) : {names}",
+    "preview": {
+      "empty": "Choisis une tuile de ta main, puis une case du plateau.",
+      "valid": "Coup valide. Points : {points}"
+    }
   },
   "tile": {
     "label": "{shape} {color}",

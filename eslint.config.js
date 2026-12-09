@@ -32,7 +32,8 @@ export default tseslint.config(
     rules: { '@typescript-eslint/no-explicit-any': 'error' },
   },
   {
-    files: ['**/*.svelte'],
+    // `.svelte.ts` files use runes: they go through the Svelte parser too.
+    files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: {
       parser: svelteParser,
       parserOptions: { parser: tseslint.parser },
