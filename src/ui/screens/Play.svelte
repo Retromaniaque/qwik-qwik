@@ -51,17 +51,21 @@
 
 <section class="play">
   <header>
-    {#if game.view.phase === 'finished'}
-      <h2>{t('play.finished')}</h2>
-      <p class="result">{result}</p>
-    {:else}
-      <h2>
-        {game.canAct && game.isOnline
-          ? t('play.yourTurn')
-          : t('play.turnOf', { name: game.nameOf(game.currentId) })}
-      </h2>
-      <p>{t('play.bag', { count: game.view.bagCount })}</p>
-    {/if}
+    <div class="status">
+      {#if game.view.phase === 'finished'}
+        <h2>{t('play.finished')}</h2>
+        <p class="result">{result}</p>
+      {:else}
+        <h2>
+          {game.canAct && game.isOnline
+            ? t('play.yourTurn')
+            : t('play.turnOf', { name: game.nameOf(game.currentId) })}
+        </h2>
+        <p>{t('play.bag', { count: game.view.bagCount })}</p>
+      {/if}
+    </div>
+    <h3 class="visually-hidden">{t('play.scores')}</h3>
+    <Standings players={game.view.players} nameOf={(id) => game.nameOf(id)} />
   </header>
 
   <Board
@@ -147,14 +151,63 @@
   {#if game.notice}
     <p class="error" role="alert">{errorMessage(game.notice)}</p>
   {/if}
-
-  <h3>{t('play.scores')}</h3>
-  <Standings players={game.view.players} nameOf={(id) => game.nameOf(id)} />
 </section>
 
 <style>
+  /* The whole game screen fits the window: header on top, board in the middle, hand below. */
+  .play {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+  }
+
+  header {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+
+  header h2,
+  header p {
+    margin: 0;
+  }
+
+  header h2 {
+    font-size: 1.15rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .panel {
-    margin: 1rem 0;
+    flex: none;
+    margin: 0;
+  }
+
+  .preview {
+    margin: 0.5rem 0;
+  }
+
+  .error {
+    flex: none;
+    margin: 0;
   }
 
   .handover {

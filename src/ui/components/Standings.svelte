@@ -23,7 +23,10 @@
 
 <style>
   .standings {
-    margin: 0 0 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0;
     padding-left: 0;
     list-style: none;
   }

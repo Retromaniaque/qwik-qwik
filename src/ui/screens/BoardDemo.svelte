@@ -10,5 +10,13 @@
 
 <section>
   <h2>{t('demo.boardTitle')}</h2>
-  <Board board={game.board} mapSize={game.config.mapSize} />
+  <div class="frame"><Board board={game.board} mapSize={game.config.mapSize} /></div>
 </section>
+
+<style>
+  .frame {
+    display: flex;
+    flex-direction: column;
+    height: 70vh;
+  }
+</style>

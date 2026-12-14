@@ -164,10 +164,16 @@
     game = undefined;
     screen = 'setup';
   }
+
+  /** The game screen fits the window instead of scrolling. */
+  const inGame = $derived(
+    (screen === 'play' && game !== undefined) ||
+      (screen === 'online' && online?.state.status === 'playing'),
+  );
 </script>
 
-<main>
-  <h1>{t('app.title')}</h1>
+<main class:in-game={inGame}>
+  {#if !inGame}<h1>{t('app.title')}</h1>{/if}
   {#if screen === 'home'}
     <Home
       initialCode={inviteCode}
@@ -207,3 +213,26 @@
     <BoardDemo />
   {/if}
 </main>
+
+<style>
+  /* The default 8px body margin would make the full-height game screen overflow. */
+  :global(body:has(main.in-game)) {
+    margin: 0;
+  }
+
+  main.in-game {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100dvh;
+    padding: 0.5rem;
+    overflow: auto;
+  }
+
+  /* Leave button and host controls under the game: keep them to one slim line. */
+  main.in-game > :global(p),
+  main.in-game > :global(details) {
+    flex: none;
+    margin: 0.25rem 0 0;
+  }
+</style>

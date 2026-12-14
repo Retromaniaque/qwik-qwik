@@ -234,8 +234,9 @@
   .board {
     position: relative;
     width: 100%;
-    height: 70vh;
-    min-height: 320px;
+    /* Fills the space its parent (a flex column) leaves free. */
+    flex: 1 1 0;
+    min-height: 200px;
     overflow: hidden;
     background: #d8dee9;
     cursor: grab;

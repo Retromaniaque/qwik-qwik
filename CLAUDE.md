@@ -76,6 +76,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - Pose des tuiles par clic-clic uniquement (on clique une tuile de la main, puis une case du plateau) ; pas de glisser-déposer. Annulation possible avant de valider le coup. Aperçu en direct de la validité du coup et du score. Les cases où une tuile peut être posée ne sont **jamais** mises en évidence (les trouver fait partie du jeu) ; seule la case du milieu est suggérée au tout premier coup.
 - Accessibilité : les tuiles se distinguent par leur forme **et** leur couleur ; palette vérifiée pour le daltonisme ; navigation au clavier ; respect de `prefers-reduced-motion`.
 - Mode « un seul écran » (étape 2, joueurs qui se passent l'ordinateur) : un écran de passage cache la main entre les tours. Il est propre à ce mode et disparaît en mode réseau, où chaque joueur a son propre écran.
+- L'écran de partie tient dans la fenêtre sans faire défiler la page : bandeau en haut (tour, pioche, scores), plateau qui remplit l'espace restant, main et boutons toujours visibles en bas.
 - Thème clair d'abord, thème sombre plus tard.
 - Pensé d'abord pour l'ordinateur, mais aucune interaction ne doit dépendre uniquement du survol.
 
