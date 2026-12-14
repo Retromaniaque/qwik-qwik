@@ -103,10 +103,9 @@ JOUER SON TOUR :
    cache la main avant de passer au joueur suivant. Les scores (classement)
    sont dans le bandeau en haut de l'écran.
 
-   Chaque joueur a une couleur (petit rond à côté de son nom). Les tuiles du
-   dernier coup des AUTRES joueurs sont entourées de leur couleur sur le
-   plateau, jusqu'à ce qu'ils rejouent (on ne voit pas l'entourage de son
-   propre coup ; sur un seul écran, c'est le joueur qui a la main). Un échange efface son entourage.
+   Chaque joueur a une couleur (petit rond à côté de son nom). Les tuiles de
+   son dernier coup sont entourées de cette couleur sur le plateau, jusqu'à
+   ce qu'il rejoue. Un échange efface son entourage.
 
 FIN DE PARTIE :
 - La partie s'arrête quand la pioche est vide et qu'un joueur pose sa dernière

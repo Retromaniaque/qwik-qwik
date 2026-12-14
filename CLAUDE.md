@@ -77,7 +77,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - Accessibilité : les tuiles se distinguent par leur forme **et** leur couleur ; palette vérifiée pour le daltonisme ; navigation au clavier ; respect de `prefers-reduced-motion`.
 - Mode « un seul écran » (étape 2, joueurs qui se passent l'ordinateur) : un écran de passage cache la main entre les tours. Il est propre à ce mode et disparaît en mode réseau, où chaque joueur a son propre écran.
 - L'écran de partie tient dans la fenêtre sans faire défiler la page : bandeau en haut (tour, pioche, scores), plateau qui remplit l'espace restant, main et boutons toujours visibles en bas.
-- Chaque joueur a une couleur (8 couleurs vives, distinctes des couleurs des tuiles, dans `ui/model/playerColors.ts`) : petit rond à côté de son nom, et anneau de cette couleur autour des tuiles de son dernier coup sur le plateau, sauf pour le joueur devant l'écran (son propre coup n'est pas entouré ; sur un seul écran, c'est le joueur dont c'est le tour). En réseau la couleur suit le numéro de place (`p3` garde sa couleur si un autre joueur part).
+- Chaque joueur a une couleur (8 couleurs vives, distinctes des couleurs des tuiles, dans `ui/model/playerColors.ts`) : petit rond à côté de son nom, et anneau de cette couleur autour des tuiles de son dernier coup sur le plateau. En réseau la couleur suit le numéro de place (`p3` garde sa couleur si un autre joueur part).
 - Thème clair d'abord, thème sombre plus tard.
 - Pensé d'abord pour l'ordinateur, mais aucune interaction ne doit dépendre uniquement du survol.
 
