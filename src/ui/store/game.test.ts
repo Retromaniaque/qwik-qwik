@@ -29,6 +29,17 @@ describe('GameStore', () => {
     expect(store.evaluation).toEqual({ status: 'empty' });
   });
 
+  it('rings the last move of the other players, not the one of the player at the screen', () => {
+    const store = storeWithHand([t(0, 0), t(1, 1)]);
+    const first = store.currentId;
+    store.selectTile(0);
+    store.clickCell({ x: 5, y: 7 });
+    store.commit();
+    // The next player sees the previous move ringed in its owner's color.
+    expect(store.currentId).not.toBe(first);
+    expect(store.lastMoves).toEqual([{ coord: { x: 5, y: 7 }, color: store.colorOf(first) }]);
+  });
+
   it('selects and unselects a tile', () => {
     const store = storeWithHand([t(0, 0), t(1, 1)]);
     store.selectTile(1);
