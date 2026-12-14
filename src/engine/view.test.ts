@@ -33,10 +33,10 @@ describe('viewFor', () => {
     const state = newGame();
     const v = view(state, 'a');
     expect(v.players).toEqual(
-      state.players.map((p) => ({ id: p.id, score: p.score, handCount: 6 })),
+      state.players.map((p) => ({ id: p.id, score: p.score, handCount: 6, lastMove: [] })),
     );
     for (const player of v.players)
-      expect(Object.keys(player).sort()).toEqual(['handCount', 'id', 'score']);
+      expect(Object.keys(player).sort()).toEqual(['handCount', 'id', 'lastMove', 'score']);
   });
 
   it('exposes the size of the bag but not its content nor the generator state', () => {

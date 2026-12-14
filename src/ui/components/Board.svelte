@@ -22,6 +22,7 @@
     mapSize,
     pending = [],
     hints = [],
+    marks = [],
     oncellclick,
   }: {
     board: Board;
@@ -30,6 +31,8 @@
     pending?: readonly PlacedTile[];
     /** Cells to highlight (suggestions only). */
     hints?: readonly Coord[];
+    /** Tiles to ring in a color: the last move of each player. */
+    marks?: readonly { readonly coord: Coord; readonly color: string }[];
     /** A click (not a drag) on a cell of the map. */
     oncellclick?: (coord: Coord) => void;
   } = $props();
@@ -198,6 +201,11 @@
           <TileGlyph {tile} />
         </g>
       {/each}
+      {#each marks as { coord, color } (`${coord.x},${coord.y}`)}
+        <g transform={`translate(${coord.x} ${coord.y}) scale(0.01)`} aria-hidden="true">
+          <rect class="mark" x="6" y="6" width="88" height="88" rx="10" stroke={color} />
+        </g>
+      {/each}
       {#each pending as { coord, tile } (`${coord.x},${coord.y}`)}
         <g
           transform={`translate(${coord.x} ${coord.y}) scale(0.01)`}
@@ -271,6 +279,13 @@
     stroke: #2563eb;
     stroke-width: 6;
     stroke-dasharray: 14 8;
+  }
+
+  /* Ring of the last move of a player, inside the tile edge so it always stands on the dark face. */
+  .mark {
+    fill: none;
+    stroke-width: 9;
+    pointer-events: none;
   }
 
   .map {

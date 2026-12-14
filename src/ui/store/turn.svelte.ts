@@ -4,6 +4,7 @@ import type { ErrorCode } from '../../engine/result';
 import type { Action, Coord, PlayerId, Tile } from '../../engine/types';
 import type { GameView } from '../../engine/view';
 import type { RejectCode } from '../../net/protocol';
+import { lastMoveMarks, playerColor, type LastMoveMark } from '../model/playerColors';
 import { evaluateExchange, toggleIndex, type ExchangeEvaluation } from '../model/exchange';
 import {
   evaluatePending,
@@ -65,6 +66,16 @@ export abstract class TurnStore {
   exchangeIndices: readonly number[] = $state.raw([]);
   /** Error of the last refused action. */
   lastError: ErrorCode | undefined = $state();
+
+  /** The color that stands for a player (marks on the board, dot next to the name). */
+  colorOf(id: PlayerId): string {
+    return playerColor(this.view.players, id, this.isOnline);
+  }
+
+  /** Cells of every player's last move, in their color. */
+  get lastMoves(): LastMoveMark[] {
+    return lastMoveMarks(this.view.players, (id) => this.colorOf(id));
+  }
 
   /** Id of the player whose turn it is. */
   currentId: PlayerId = $derived(this.view.players[this.view.currentPlayerIndex]?.id ?? '');

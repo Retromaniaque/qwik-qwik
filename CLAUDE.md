@@ -54,7 +54,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - Le hasard est injecté : un générateur pseudo-aléatoire initialisé par une graine (pas de `Math.random()` dans le moteur). Une partie se rejoue donc à l'identique à partir de sa configuration, de sa graine et de la liste des actions, ce qui sert aux tests, au débogage et à la reprise.
 - Le plateau est **creux** : un objet indexé par clé `"x,y"` vers tuile (et non une `Map`, pour que l'état reste sérialisable en JSON), jamais un tableau de 128 × 128 cases.
 - Opérations réservées à l'hôte d'une partie en ligne, dans `admin.ts` (ce ne sont pas des actions de joueur, un client ne peut pas les demander) : `skipTurn` (le tour passe au suivant, sans point), `endGame` (la partie s'arrête avec les scores du moment, **sans** bonus de dernière tuile : personne n'a posé sa dernière tuile), `removePlayer` (ses tuiles retournent dans la pioche, mélangée avec la graine ; le joueur sort de l'ordre des tours ; s'il reste moins de 2 joueurs, la partie s'arrête).
-- Le moteur fournit aussi : la liste des cases où une tuile peut être posée, le calcul du score d'un coup, la détection de fin de partie, et `viewFor(state, playerId)` qui produit la vue d'un joueur (sa main, mais seulement le nombre de tuiles des autres et de la pioche).
+- Le moteur fournit aussi : la liste des cases où une tuile peut être posée, le calcul du score d'un coup, la détection de fin de partie, et `viewFor(state, playerId)` qui produit la vue d'un joueur (sa main, mais seulement le nombre de tuiles des autres et de la pioche). Chaque joueur garde les cases de son dernier coup posé (`lastMove`, vidé par un échange), publiques puisque les tuiles sont sur le plateau.
 - Les constantes du jeu (nombre de couleurs, de formes, bonus Qwirkle) sont des paramètres du moteur et non des nombres écrits en dur dans les règles, pour qu'on puisse les changer plus tard.
 
 ### Réseau (`net`)
@@ -77,6 +77,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - Accessibilité : les tuiles se distinguent par leur forme **et** leur couleur ; palette vérifiée pour le daltonisme ; navigation au clavier ; respect de `prefers-reduced-motion`.
 - Mode « un seul écran » (étape 2, joueurs qui se passent l'ordinateur) : un écran de passage cache la main entre les tours. Il est propre à ce mode et disparaît en mode réseau, où chaque joueur a son propre écran.
 - L'écran de partie tient dans la fenêtre sans faire défiler la page : bandeau en haut (tour, pioche, scores), plateau qui remplit l'espace restant, main et boutons toujours visibles en bas.
+- Chaque joueur a une couleur (8 couleurs vives, distinctes des couleurs des tuiles, dans `ui/model/playerColors.ts`) : petit rond à côté de son nom, et anneau de cette couleur autour des tuiles de son dernier coup sur le plateau. En réseau la couleur suit le numéro de place (`p3` garde sa couleur si un autre joueur part).
 - Thème clair d'abord, thème sombre plus tard.
 - Pensé d'abord pour l'ordinateur, mais aucune interaction ne doit dépendre uniquement du survol.
 

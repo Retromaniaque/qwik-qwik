@@ -1,7 +1,7 @@
 import type { GameConfig } from './config';
 import { err, ok, type GameError, type Result } from './result';
 import { winners } from './standings';
-import type { Board, GamePhase, PlayerId, Tile } from './types';
+import type { Board, Coord, GamePhase, PlayerId, Tile } from './types';
 import type { GameState } from './types';
 
 /** What everybody may know about a player: never their hand. */
@@ -9,6 +9,8 @@ export interface PublicPlayer {
   readonly id: PlayerId;
   readonly score: number;
   readonly handCount: number;
+  /** Cells of the tiles this player laid on their last turn (public: they are on the board). */
+  readonly lastMove: readonly Coord[];
 }
 
 /**
@@ -36,7 +38,12 @@ export function viewFor(state: GameState, playerId: PlayerId): Result<GameView, 
   return ok({
     config: state.config,
     board: state.board,
-    players: state.players.map((p) => ({ id: p.id, score: p.score, handCount: p.hand.length })),
+    players: state.players.map((p) => ({
+      id: p.id,
+      score: p.score,
+      handCount: p.hand.length,
+      lastMove: p.lastMove,
+    })),
     bagCount: state.bag.length,
     currentPlayerIndex: state.currentPlayerIndex,
     phase: state.phase,

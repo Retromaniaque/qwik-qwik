@@ -39,7 +39,7 @@ export function createGame(
   for (const id of playerIds) {
     const draw = drawTiles(bag, config.handSize);
     bag = draw.bag;
-    players.push({ id, hand: draw.drawn, score: 0 });
+    players.push({ id, hand: draw.drawn, score: 0, lastMove: [] });
   }
 
   const starter = chooseStarter(
@@ -93,6 +93,7 @@ function applyPlace(
       ...current,
       hand,
       score: current.score + points + bonus,
+      lastMove: action.tiles.map((placed) => placed.coord),
     }),
     currentPlayerIndex: finished ? state.currentPlayerIndex : nextPlayerIndex(state),
     phase: finished ? 'finished' : 'playing',
@@ -131,7 +132,7 @@ function applyExchange(
     ...state,
     bag: returned.value,
     rngState: returned.rngState,
-    players: replaceCurrentPlayer(state, { ...current, hand }),
+    players: replaceCurrentPlayer(state, { ...current, hand, lastMove: [] }),
     currentPlayerIndex: nextPlayerIndex(state),
   });
 }

@@ -25,6 +25,7 @@ function makeState(options: {
     id: `p${i}`,
     hand,
     score: 0,
+    lastMove: [],
   }));
   return {
     ...base,
@@ -169,6 +170,27 @@ describe('applyAction: place', () => {
     expect(next.phase).toBe('playing');
   });
 
+  it('remembers the cells of the last move of each player', () => {
+    const state = makeState({
+      hands: [[t(0, 0), t(0, 1)], [t(0, 2)], [t(2, 2)]],
+      bag: [t(4, 4), t(5, 5), t(1, 3)],
+    });
+    const first = play(state, 'p0', {
+      type: 'place',
+      tiles: [at(5, 5, t(0, 0)), at(6, 5, t(0, 1))],
+    });
+    expect(first.players[0]?.lastMove).toEqual([
+      { x: 5, y: 5 },
+      { x: 6, y: 5 },
+    ]);
+    expect(first.players[1]?.lastMove).toEqual([]);
+
+    const second = play(first, 'p1', { type: 'place', tiles: [at(7, 5, t(0, 2))] }).players;
+    expect(second[1]?.lastMove).toEqual([{ x: 7, y: 5 }]);
+    // the first player's move is still remembered
+    expect(second[0]?.lastMove).toHaveLength(2);
+  });
+
   it('wraps around to the first player', () => {
     const state = makeState({
       hands: [[t(0, 0)], [t(1, 1)], [t(2, 2), t(2, 3)]],
@@ -242,6 +264,19 @@ describe('applyAction: exchange', () => {
     // old tiles went back into the bag
     expect(countByKey(next.bag)).toEqual(countByKey([t(1, 0), t(0, 0), t(2, 2)]));
     expect(next.board).toEqual({});
+  });
+
+  it('clears the last move of the player, who laid nothing', () => {
+    const state = makeState({
+      hands: [[t(0, 0), t(1, 1)], [t(3, 3)]],
+      bag: [t(4, 4), t(5, 5), t(1, 0)],
+    });
+    const placed = {
+      ...state,
+      players: state.players.map((p, i) => (i === 0 ? { ...p, lastMove: [{ x: 1, y: 1 }] } : p)),
+    };
+    const next = play(placed, 'p0', { type: 'exchange', tiles: [t(0, 0)] });
+    expect(next.players[0]?.lastMove).toEqual([]);
   });
 
   it('keeps the total of tiles unchanged', () => {

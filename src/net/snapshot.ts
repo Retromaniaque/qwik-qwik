@@ -4,6 +4,8 @@ import type { HostSettings } from '../engine/settings';
 import type { GameState, PlayerId } from '../engine/types';
 import {
   configSchema,
+  coordSchema,
+  MAX_TILES_PER_ACTION,
   nameSchema,
   playerIdSchema,
   settingsSchema,
@@ -43,6 +45,8 @@ const gameSchema = z.strictObject({
       id: playerIdSchema,
       hand: z.array(tileSchema),
       score: z.number().int(),
+      // Saves made before this field existed have no last move to show.
+      lastMove: z.array(coordSchema).max(MAX_TILES_PER_ACTION).default([]),
     }),
   ),
   board: z.record(z.string().regex(/^\d+,\d+$/), tileSchema),

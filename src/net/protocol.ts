@@ -56,14 +56,14 @@ const rejectCodeSchema = z.enum([...ENGINE_ERROR_CODES, ...NET_ERROR_CODES]);
 
 const MAX_COORD = CONFIG_LIMITS.mapSize.max - 1;
 const MAX_TILE_INDEX = 15;
-const MAX_TILES_PER_ACTION = CONFIG_LIMITS.handSize.max;
+export const MAX_TILES_PER_ACTION = CONFIG_LIMITS.handSize.max;
 
 export const tileSchema = z.strictObject({
   color: z.number().int().min(0).max(MAX_TILE_INDEX),
   shape: z.number().int().min(0).max(MAX_TILE_INDEX),
 });
 
-const coordSchema = z.strictObject({
+export const coordSchema = z.strictObject({
   x: z.number().int().min(0).max(MAX_COORD),
   y: z.number().int().min(0).max(MAX_COORD),
 });
@@ -122,6 +122,7 @@ const viewSchema = z.strictObject({
       id: playerIdSchema,
       score: z.number().int(),
       handCount: z.number().int().min(0),
+      lastMove: z.array(coordSchema).max(MAX_TILES_PER_ACTION),
     }),
   ),
   bagCount: z.number().int().min(0),

@@ -101,7 +101,11 @@ JOUER SON TOUR :
 
 6. "Valider le coup" applique le coup, ajoute les points, complète ta main et
    cache la main avant de passer au joueur suivant. Les scores (classement)
-   sont en bas de page.
+   sont dans le bandeau en haut de l'écran.
+
+   Chaque joueur a une couleur (petit rond à côté de son nom). Les tuiles de
+   son dernier coup sont entourées de cette couleur sur le plateau, jusqu'à
+   ce qu'il rejoue. Un échange efface son entourage.
 
 FIN DE PARTIE :
 - La partie s'arrête quand la pioche est vide et qu'un joueur pose sa dernière

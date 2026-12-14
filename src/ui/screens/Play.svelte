@@ -2,6 +2,7 @@
   import { t } from '../../i18n';
   import Board from '../components/Board.svelte';
   import Hand from '../components/Hand.svelte';
+  import PlayerDot from '../components/PlayerDot.svelte';
   import Standings from '../components/Standings.svelte';
   import { errorMessage } from '../errors';
   import type { TurnStore } from '../store/turn.svelte';
@@ -57,6 +58,7 @@
         <p class="result">{result}</p>
       {:else}
         <h2>
+          <PlayerDot color={game.colorOf(game.currentId)} />
           {game.canAct && game.isOnline
             ? t('play.yourTurn')
             : t('play.turnOf', { name: game.nameOf(game.currentId) })}
@@ -65,7 +67,11 @@
       {/if}
     </div>
     <h3 class="visually-hidden">{t('play.scores')}</h3>
-    <Standings players={game.view.players} nameOf={(id) => game.nameOf(id)} />
+    <Standings
+      players={game.view.players}
+      nameOf={(id) => game.nameOf(id)}
+      colorOf={(id) => game.colorOf(id)}
+    />
   </header>
 
   <Board
@@ -73,6 +79,7 @@
     mapSize={game.view.config.mapSize}
     pending={game.pending}
     hints={game.hints}
+    marks={game.lastMoves}
     oncellclick={(cell) => game.clickCell(cell)}
   />
 

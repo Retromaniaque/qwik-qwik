@@ -31,6 +31,8 @@ export interface PlayerState {
   readonly id: PlayerId;
   readonly hand: readonly Tile[];
   readonly score: number;
+  /** Cells of the tiles this player laid on their last turn; empty after an exchange. */
+  readonly lastMove: readonly Coord[];
 }
 
 export type GamePhase = 'playing' | 'finished';
