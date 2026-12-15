@@ -76,7 +76,7 @@
     }
   },
   "play": {
-    "turnOf": "Tour de {name}",
+    "turnOf": "C'est le tour de {name}",
     "yourTurn": "C'est ton tour",
     "waiting": "C'est à {name} de jouer.",
     "bag": "Pioche : {count}",

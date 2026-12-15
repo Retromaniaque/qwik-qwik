@@ -57,7 +57,7 @@
         <h2>{t('play.finished')}</h2>
         <p class="result">{result}</p>
       {:else}
-        <h2>
+        <h2 class:your-turn={game.canAct && game.isOnline}>
           <PlayerDot color={game.colorOf(game.currentId)} />
           {game.canAct && game.isOnline
             ? t('play.yourTurn')
@@ -192,6 +192,10 @@
 
   header h2 {
     font-size: 1.15rem;
+  }
+
+  header h2.your-turn {
+    color: #1a7f37;
   }
 
   .visually-hidden {

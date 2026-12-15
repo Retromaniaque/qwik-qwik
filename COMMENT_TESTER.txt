@@ -178,7 +178,7 @@ REJOINDRE (un invité) :
 
 JOUER :
 - Chaque joueur voit seulement sa main : il n'y a pas d'écran "Passe
-  l'ordinateur". Le titre indique "C'est ton tour" ou "Tour de X".
+  l'ordinateur". Le titre indique "C'est ton tour" (en vert) ou "C'est le tour de X".
 - Quand ce n'est pas ton tour, tu vois le plateau et les scores, mais tu ne peux
   pas poser de tuile ("C'est à X de jouer.").
 - Poser et échanger se font comme sur un seul écran. Après "Valider le coup",
