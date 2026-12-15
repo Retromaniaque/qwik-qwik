@@ -11,7 +11,7 @@
     width: 0.75em;
     height: 0.75em;
     margin-right: 0.35em;
-    border: 1px solid #1b1f2a;
+    border: 1px solid var(--dot-border);
     border-radius: 50%;
     vertical-align: baseline;
   }

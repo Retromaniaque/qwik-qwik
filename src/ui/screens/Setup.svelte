@@ -128,6 +128,6 @@
   }
 
   .error {
-    color: #b91c1c;
+    color: var(--error);
   }
 </style>

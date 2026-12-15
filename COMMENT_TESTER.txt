@@ -108,6 +108,13 @@ JOUER SON TOUR :
    plateau, jusqu'à ce qu'ils rejouent (on ne voit pas l'entourage de son
    propre coup ; sur un seul écran, c'est le joueur qui a la main). Un échange efface son entourage.
 
+MODE SOMBRE :
+- Un interrupteur en haut à droite (icône lune) passe du thème clair au thème
+  sombre, sur tous les écrans. Le choix est propre à chaque navigateur et
+  retenu d'une visite à l'autre ; à la première visite, le jeu suit le réglage
+  du système. En ligne, chaque joueur choisit son thème sans changer celui des
+  autres.
+
 FIN DE PARTIE :
 - La partie s'arrête quand la pioche est vide et qu'un joueur pose sa dernière
   tuile (il gagne 6 points de bonus).

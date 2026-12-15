@@ -53,12 +53,12 @@
   }
 
   button:focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 3px solid var(--accent);
     outline-offset: 2px;
   }
 
   button.selected {
-    border-color: #2563eb;
-    background: #dbeafe;
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 </style>

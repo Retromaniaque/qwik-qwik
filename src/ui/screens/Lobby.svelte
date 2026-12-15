@@ -105,7 +105,7 @@
   }
 
   .offline {
-    color: #64748b;
+    color: var(--muted);
   }
 
   em {
@@ -134,6 +134,6 @@
   }
 
   .error {
-    color: #b91c1c;
+    color: var(--error);
   }
 </style>

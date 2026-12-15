@@ -176,6 +176,8 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.25rem 1.5rem;
+    /* Room for the theme switch, fixed in the top right corner. */
+    padding-right: 5rem;
   }
 
   .status {
@@ -195,7 +197,7 @@
   }
 
   header h2.your-turn {
-    color: #1a7f37;
+    color: var(--ok);
   }
 
   .visually-hidden {
@@ -223,9 +225,9 @@
 
   .handover {
     padding: 1rem;
-    border: 2px solid #2563eb;
+    border: 2px solid var(--accent);
     border-radius: 12px;
-    background: #eff6ff;
+    background: var(--accent-faint);
   }
 
   .handover-title {
@@ -244,11 +246,11 @@
   }
 
   .error {
-    color: #b91c1c;
+    color: var(--error);
   }
 
   .preview.invalid {
-    color: #b91c1c;
+    color: var(--error);
   }
 
   .actions {

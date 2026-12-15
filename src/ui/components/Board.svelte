@@ -246,7 +246,7 @@
     flex: 1 1 0;
     min-height: 200px;
     overflow: hidden;
-    background: #d8dee9;
+    background: var(--board-bg);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -257,7 +257,7 @@
   }
 
   .board:focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 3px solid var(--accent);
     outline-offset: -3px;
   }
 
@@ -266,8 +266,8 @@
   }
 
   .hint {
-    fill: rgb(22 163 74 / 0.18);
-    stroke: #16a34a;
+    fill: var(--hint-fill);
+    stroke: var(--hint);
     stroke-width: 0.04;
     stroke-dasharray: 0.12 0.08;
     pointer-events: none;
@@ -276,7 +276,7 @@
   /* A tile laid down this turn but not confirmed yet: blue dashed outline. */
   .pending {
     fill: none;
-    stroke: #2563eb;
+    stroke: var(--accent);
     stroke-width: 6;
     stroke-dasharray: 14 8;
   }
@@ -289,8 +289,8 @@
   }
 
   .map {
-    fill: #f6f7fb;
-    stroke: #8793a8;
+    fill: var(--map-fill);
+    stroke: var(--map-stroke);
     stroke-width: 0.05;
   }
 

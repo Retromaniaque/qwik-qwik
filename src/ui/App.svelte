@@ -7,6 +7,7 @@
   import { DEFAULT_SETTINGS, type HostSettings } from '../engine/settings';
   import { codeFromHash } from '../net/gameCode';
   import { ConnectError } from '../net/peerSession';
+  import ThemeSwitch from './components/ThemeSwitch.svelte';
   import BoardDemo from './screens/BoardDemo.svelte';
   import Gallery from './screens/Gallery.svelte';
   import Home from './screens/Home.svelte';
@@ -171,6 +172,8 @@
       (screen === 'online' && online?.state.status === 'playing'),
   );
 </script>
+
+<ThemeSwitch />
 
 <main class:in-game={inGame}>
   {#if !inGame}<h1>{t('app.title')}</h1>{/if}

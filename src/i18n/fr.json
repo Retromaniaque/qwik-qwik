@@ -2,6 +2,9 @@
   "app": {
     "title": "Qwik Qwik"
   },
+  "theme": {
+    "dark": "Mode sombre"
+  },
   "setup": {
     "title": "Nouvelle partie",
     "start": "Commencer",

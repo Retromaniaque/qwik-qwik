@@ -110,14 +110,14 @@
   }
 
   .summary {
-    color: #475569;
+    color: var(--muted);
   }
 
   .error {
-    color: #b91c1c;
+    color: var(--error);
   }
 
   .warning {
-    color: #92400e;
+    color: var(--warning);
   }
 </style>
