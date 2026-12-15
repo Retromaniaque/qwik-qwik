@@ -1,3 +1,16 @@
+/* Every size in the app is in rem or em, so this one rule scales all the text by 25%. */
+html {
+  font-size: 125%;
+}
+
+/* Form controls ignore the page size: browsers give them a fixed 13.33px, so scale it too. */
+button,
+input,
+select,
+textarea {
+  font-size: calc(13.3333px * 1.25);
+}
+
 :root {
   color-scheme: light;
   --bg: #ffffff;

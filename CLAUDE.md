@@ -79,6 +79,7 @@ Règles de dépendance : `engine` n'importe rien d'autre dans le projet. `net` d
 - L'écran de partie tient dans la fenêtre sans faire défiler la page : bandeau en haut (tour, pioche, scores), plateau qui remplit l'espace restant, main et boutons toujours visibles en bas.
 - Chaque joueur a une couleur (8 couleurs vives, distinctes des couleurs des tuiles, dans `ui/model/playerColors.ts`) : petit rond à côté de son nom, et anneau de cette couleur autour des tuiles de son dernier coup sur le plateau, sauf pour le joueur devant l'écran (son propre coup n'est pas entouré ; sur un seul écran, c'est le joueur dont c'est le tour). En réseau la couleur suit le numéro de place (`p3` garde sa couleur si un autre joueur part).
 - Thème clair et thème sombre : couleurs en variables CSS (`ui/theme.css`, `data-theme` sur `<html>`). Un interrupteur en haut à droite (`ThemeSwitch.svelte`) bascule ; le choix est propre à chaque navigateur (`localStorage`, clé `qwikqwik.theme`), sans message réseau. Par défaut on suit le réglage du système (`prefers-color-scheme`). Les tuiles gardent les mêmes couleurs dans les deux thèmes.
+- Taille du texte : `html { font-size: 125% }` et les contrôles de formulaire à 125 % de leur taille par défaut (`ui/theme.css`) ; toutes les tailles sont en `rem`/`em`, jamais en pixels, pour que tout suive.
 - Pensé d'abord pour l'ordinateur, mais aucune interaction ne doit dépendre uniquement du survol.
 
 ## Règles du jeu
