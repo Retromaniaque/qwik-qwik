@@ -72,9 +72,10 @@ export abstract class TurnStore {
     return playerColor(this.view.players, id, this.isOnline);
   }
 
-  /** Cells of every player's last move, in their color. */
+  /** Cells of the other players' last moves, in their color: your own move is not ringed. */
   get lastMoves(): LastMoveMark[] {
-    return lastMoveMarks(this.view.players, (id) => this.colorOf(id));
+    const others = this.view.players.filter((player) => player.id !== this.view.you);
+    return lastMoveMarks(others, (id) => this.colorOf(id));
   }
 
   /** Id of the player whose turn it is. */
