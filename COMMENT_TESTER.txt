@@ -101,7 +101,9 @@ JOUER SON TOUR :
 
 6. "Valider le coup" applique le coup, ajoute les points, complète ta main et
    cache la main avant de passer au joueur suivant. Les scores (classement)
-   sont dans le bandeau en haut de l'écran.
+   sont dans le bandeau en haut de l'écran, classés par points : les trois
+   premiers ont une case dorée, argent et bronze, les suivants n'ont pas de
+   couleur (les ex æquo partagent la même médaille).
 
    Chaque joueur a une couleur (petit rond à côté de son nom). Les tuiles du
    dernier coup des AUTRES joueurs sont entourées de leur couleur sur le
